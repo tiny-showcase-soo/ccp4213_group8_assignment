@@ -12,7 +12,9 @@ Project Title: Clinic Appointment Program
 <ul>
 <li>Stack or Queue array implementation</li>
 <li>Linked List</li>
+<li>Searching</li>
 <li>Sorting</li>
+<li>Hashing</li>
 </ul>
 
 <h4>3. Processes</h4>
@@ -27,6 +29,7 @@ Project Title: Clinic Appointment Program
 <h4>4. Other</h4>
 <ul>
 <li>Add comments</li>
+<li>Good indentation</li>
 <li>Professional-looking output</li>
 <li>User-friendly interface</li>
 <li>Accurate logic</li>
