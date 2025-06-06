@@ -5,8 +5,20 @@
 #include <queue>
 #include <ctime>
 #include <cstdlib>
+#include <string>
 
 using namespace std;
+
+// string splitter func
+queue <string> splitByComma (string& sentence) {
+    string extract;
+    queue <string> result;
+    stringstream converted(sentence);
+    while (getline(converted, extract, ',')) {
+        result.push(extract);
+    }
+    return result;
+}
 
 // appointment menus
 struct app1 {
@@ -39,9 +51,11 @@ struct app7 {
 };
 
 struct Node {
-    string name;
+    int id;
+    string type;
     string date;
-    int type;
+    string name;
+    float price;
     Node* prev;
     Node* next;
 };
@@ -51,6 +65,7 @@ class Appointment {
 
     fstream main_data;
     fstream temp_data;
+    Node* main_node;
 
     public:
     // constructor, welcome msg
@@ -59,8 +74,7 @@ class Appointment {
             cout << "WELCOME, BOOK YOUR APPOINTMENT HERE!" << endl;
             cout << "------------------------------------" << endl << endl;
 
-            main_data.open("appointments.txt", ios::in | ios::out | ios::app);
-            temp_data.open("temp.txt", ios::in | ios::out | ios::app);
+            main_data.open("appointments.txt", ios::in);
 
             if (!main_data.is_open()) {
                 cout << "Sorry, the system is unable to access database." << endl;
@@ -68,10 +82,48 @@ class Appointment {
             if (!temp_data.is_open()) {
                 cout << "Sorry, the system is unable to configure database." << endl;
             }
+
+            // load Nodes
+            main_data.clear();
+            main_data.seekg(0);
+            string extract;
+            queue <string> load;
+            while (getline(main_data, extract)) {
+                load = splitByComma(extract);
+
+                Node* new_node = new Node();
+                new_node->id = stoi(load.front());
+                load.pop();
+                new_node->type = load.front();
+                load.pop();
+                new_node->date = load.front();
+                load.pop();
+                new_node->name = load.front();
+                load.pop();
+                new_node->price = stof(load.front());
+                load.pop();
+                new_node->next = nullptr;
+                if (!main_node) {
+                    new_node->prev = nullptr;
+                    main_node = new_node;
+                } else if (main_node) {
+                    Node* temp = main_node;
+                    while (temp->next != nullptr) {
+                        temp = temp->next;
+                    }
+                    new_node->prev = temp;
+                    temp->next = new_node;
+                }
+            }
+
+            main_data.close();
         }
 
     // Add Node and to file (fake database: type, date, id, name, price)
         void Add () {
+            // init file
+            main_data.open("appointments.txt", ios::out | ios::app);
+
             // init random
             srand(time(0));
 
@@ -146,6 +198,27 @@ class Appointment {
             getline(cin, date);
 
             main_data << id << "," << type << "," << date << "," << name << "," << price << endl;
+
+            Node* new_node = new Node();
+            new_node->id = id;
+            new_node->type = type;
+            new_node->date = date;
+            new_node->name = name;
+            new_node->price = price;
+            new_node->next = nullptr;
+            if (!main_node) {
+                new_node->prev = nullptr;
+                main_node = new_node;
+            } else if (main_node) {
+                Node* temp = main_node;
+                while (temp->next != nullptr) {
+                    temp = temp->next;
+                }
+                new_node->prev = temp;
+                temp->next = new_node;
+            }
+
+            main_data.close();
 
             cout << "\nAppointment successfully added!" << endl;
         }
