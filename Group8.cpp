@@ -188,7 +188,7 @@ class Appointment {
                     break;
                 default:
                     cout << "Invalid input." << endl;
-                    break;
+                    return;
             }
 
             cout << "\nPlease enter your name: ";
@@ -223,13 +223,182 @@ class Appointment {
             cout << "\nAppointment successfully added!" << endl;
         }
 
-    // Delete Node and from file
-        void Delete () {
-
-        }
-
     // Edit Node and to file
         void Edit () {
+            // open file
+            main_data.open("appointments.txt", ios::in);
+            temp_data.open("temp.txt", ios::out);
+
+            // init appointments
+            app1 a1;
+            app2 a2;
+            app3 a3;
+            app4 a4;
+            app5 a5;
+            app6 a6;
+            app7 a7;
+
+            // init var
+            string id;
+            int choice1;
+            int choice2 = 0;
+            string new_type, new_date, new_name;
+            float new_price = 0;
+
+            // prompt user input
+            cout << "\nPlease enter appointment ID to proceed: ";
+            getline(cin, id);
+
+            cout << "Please tell us which data to change: " << endl;
+            cout << "1) Appointment Type" << endl;
+            cout << "2) Date of Appointment" << endl;
+            cout << "3) Name of Visitor" << endl;
+            cin >> choice1;
+            cin.ignore();
+
+            // change Node data
+            if (!main_node) {
+                cout << "Data not found." << endl;
+            } else if (main_node) {
+                Node* temp = main_node;
+
+                while (temp != nullptr) {
+                    if (stoi(id) == temp->id) {
+                        switch (choice1) {
+                            case 1:
+                                cout << "Please select new appointment type: " << endl;
+                                cout << "1) " << a1.sp_name << endl;
+                                cout << "2) " << a2.sp_name << endl;
+                                cout << "3) " << a3.sp_name << endl;
+                                cout << "4) " << a4.sp_name << endl;
+                                cout << "5) " << a5.sp_name << endl;
+                                cout << "6) " << a6.sp_name << endl;
+                                cout << "7) " << a7.sp_name << endl << endl;
+                                cin >> choice2;
+                                cin.ignore();
+
+                                switch (choice2) {
+                                    case 1:
+                                        new_type = a1.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a1.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    case 2:
+                                        new_type = a2.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a2.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    case 3:
+                                        new_type = a3.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a3.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    case 4:
+                                        new_type = a4.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a4.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    case 5:
+                                        new_type = a5.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a5.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    case 6:
+                                        new_type = a6.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a6.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    case 7:
+                                        new_type = a7.sp_name;
+                                        temp->type = new_type;
+                                        new_price = a7.sp_price;
+                                        temp->price = new_price;
+                                        break;
+                                    default:
+                                        cout << "Invalid input." << endl;
+                                        break;
+                                }
+
+                                break;
+
+                            case 2:
+                                cout << "Please enter the NEW date: ";
+                                getline(cin, new_date);
+
+                                temp->date = new_date;
+
+                                break;
+                            
+                            case 3:
+                                cout << "Please enter the NEW name of visitor: ";
+                                getline(cin, new_name);
+
+                                temp->name = new_name;
+
+                                break;
+
+                            default:
+                                cout << "Invalid input." << endl;
+                                break;
+                        }
+                        break;
+                    }
+                    temp = temp->next;
+                }
+            }
+
+            // change file data
+
+            string extract;
+            queue <string> data;
+            while (getline(main_data, extract)) {
+                data = splitByComma(extract);
+
+                if (data.front() != id) 
+                {
+                    temp_data << extract << endl;
+                }
+                else if (data.front() == id) 
+                {
+                    string same_id = data.front();
+                    data.pop();
+                    string type = data.front();
+                    data.pop();
+                    string date = data.front();
+                    data.pop();
+                    string name = data.front();
+                    data.pop();
+                    string price = data.front();
+                    data.pop();
+
+                    // check NULL var
+                    if (!new_type.empty()) {
+                        temp_data << same_id << "," << new_type << "," << date << "," << name << "," << new_price;
+                    } else if (!new_date.empty()) {
+                        temp_data << same_id << "," << type << "," << new_date << "," << name << "," << price;
+                    } else if (!new_name.empty()) {
+                        temp_data << same_id << "," << type << "," << date << "," << new_name << "," << price;
+                    }
+                }
+            }
+
+            main_data.close();
+            temp_data.close();
+
+            remove("appointments.txt");
+            rename("temp.txt", "appointments.txt");
+
+            cout << "Data successfully edited!" << endl;
+        }
+
+    // Delete Node and from file
+        void Delete () {
 
         }
 
