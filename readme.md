@@ -1,5 +1,8 @@
 Project Title: Clinic Appointment Program
 
+<h2>Compile</h2>
+<p>g++ Group8.cpp -o Group8</p>
+
 <h2>Requirements:</h2>
 
 <h4>1. Objects</h4>
