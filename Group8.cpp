@@ -79,9 +79,6 @@ class Appointment {
             if (!main_data.is_open()) {
                 cout << "Sorry, the system is unable to access database." << endl;
             }
-            if (!temp_data.is_open()) {
-                cout << "Sorry, the system is unable to configure database." << endl;
-            }
 
             // load Nodes
             main_data.clear();
@@ -119,7 +116,7 @@ class Appointment {
             main_data.close();
         }
 
-    // Add Node and to file (fake database: type, date, id, name, price)
+        // Add Node and to file (fake database: type, date, id, name, price)
         void Add () {
             // init file
             main_data.open("appointments.txt", ios::out | ios::app);
