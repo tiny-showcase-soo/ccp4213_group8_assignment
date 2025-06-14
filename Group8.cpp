@@ -249,7 +249,7 @@ class Appointment {
             cout << "\nPlease enter appointment ID to proceed: ";
             getline(cin, id);
 
-            cout << "Please tell us which data to change: " << endl;
+            cout << "What would you like to update in your appointment?" << endl;
             cout << "1) Appointment Type" << endl;
             cout << "2) Date of Appointment" << endl;
             cout << "3) Name of Visitor" << endl;
@@ -443,14 +443,14 @@ class Appointment {
     {
         cout << "Appointment " << delete_id << " deleted successfully." << endl;
     } else {
-        cout << "No appointment found with ID " << delete_id << "." << endl;
+        cout << "No appointment found with ID " << delete_id << ". Please check the ID and try again." << endl;
     }
 
     // Traverse the linked list to find the node with the matching ID
     Node* temp = main_node; 
     while (temp != nullptr) 
     {
-        if (temp->id == stoi(id_to_delete))
+        if (temp->id == stoi(delete_id))
         {
             if (temp->prev) temp->prev->next = temp->next;
             if (temp->next) temp->next->prev = temp->prev;
@@ -509,7 +509,7 @@ void Evaluation (int (*prompt_func)()) {
             App.Display();
             break;
         case 6: // Exit program
-            cout << "\nThank you for using the appointment system. Goodbye!" << endl;
+            cout << "\nThank you for using our appointment service. Wishing you wellness!" << endl;
             exit(0); // <- Immediate termination
             break;
         default:
