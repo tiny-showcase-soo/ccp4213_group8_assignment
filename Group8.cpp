@@ -22,11 +22,11 @@ queue <string> splitByComma (string& sentence) {
 
 // appointment menus
 struct app1 {
-    string sp_name = "General Consultation";
+    string sp_name = "General Consultation"; 
     float sp_price = 120.50;
 };
 struct app2 {
-    string sp_name = "Chronic Disease Appointment";
+    string sp_name = "Chronic Disease Appointment"; 
     float sp_price = 175.00;
 };
 struct app3 {
@@ -398,8 +398,69 @@ class Appointment {
         }
 
     // Delete Node and from file
-        void Delete () {
+    void Delete ()
+    {
+    string id_to_delete;
+    bool found = false;
 
+    cout << "\nPlease enter the Appointment ID to delete: ";
+    getline(cin, id_to_delete);
+
+    main_data.open("appointments.txt", ios::in); // Open the main file for reading
+    temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
+
+    // Check if files opened successfully
+    if (!main_data || !temp_data) 
+    {
+        cout << "File error." << endl;
+        return;
+    }
+
+    // Read from the main file and write to the temporary file, skipping the line with the ID to delete
+    string line; 
+    queue<string> parts; 
+    while (getline(main_data, line)) 
+    {
+        parts = splitByComma(line);
+        string current_id = parts.front();
+
+        if (current_id != id_to_delete) {
+            temp_data << line << endl;
+        } else {
+            found = true;
+        }
+    }
+
+
+    main_data.close(); // Close the main file after reading
+    temp_data.close(); // Close the temporary file after writing
+
+    // Replace the main file with the temporary file
+    remove("appointments.txt"); 
+    rename("temp.txt", "appointments.txt"); 
+
+    // Output result: If the appointment was found and deleted
+    if (found) 
+    {
+        cout << "Appointment with ID " << id_to_delete << " deleted successfully." << endl;
+    } else {
+        cout << "No appointment found with ID " << id_to_delete << "." << endl;
+    }
+
+    // Traverse the linked list to find the node with the matching ID
+    Node* temp = main_node; 
+    while (temp != nullptr) 
+    {
+        if (temp->id == stoi(id_to_delete))
+        {
+            if (temp->prev) temp->prev->next = temp->next;
+            if (temp->next) temp->next->prev = temp->prev;
+            if (temp == main_node) main_node = temp->next;
+            delete temp;
+            break;
+        }
+        temp = temp->next; 
+    }
         }
 
     // Search Node
@@ -420,10 +481,10 @@ class Appointment {
 int Prompt () {
     int choice;
     cout << "Please select one action: " << endl;
-    cout << "1) Add appointment. \n2) Delete appointment. \n3) Edit appointment. \n4) Search appointment. \n5) Display appointment." << endl;
+    cout << "1) Add appointment. \n2) Delete appointment. \n3) Edit appointment. \n4) Search appointment. \n5) Display appointment. \n6) Exit program." << endl;
     cout << "\nYour Response: ";
     cin >> choice;
-    cin.ignore();
+    cin.ignore(); // Clear the newline character from the input buffer
 
     return choice;
 }
@@ -433,20 +494,24 @@ void Evaluation (int (*prompt_func)()) {
     int choice = prompt_func();
 
     switch (choice) {
-        case 1:
+        case 1: // Add appointment
             App.Add();
             break;
-        case 2:
+        case 2: // Delete appointment
             App.Delete();
             break;
-        case 3:
+        case 3: // Edit appointment
             App.Edit();
             break;
-        case 4:
+        case 4: // Search appointment
             App.Search();
             break;
-        case 5:
+        case 5: // Display all appointments
             App.Display();
+            break;
+        case 6: // Exit program
+            cout << "\nThank you for using the appointment system. Goodbye!" << endl;
+            exit(0); // <- Immediate termination
             break;
         default:
             cout << "Invalid input." << endl;
@@ -455,7 +520,7 @@ void Evaluation (int (*prompt_func)()) {
 }
  
 int main () {
-    Evaluation(&Prompt);
+    Evaluation(&Prompt); // Pass the function pointer to Evaluation
 
 
 
