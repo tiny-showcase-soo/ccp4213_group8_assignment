@@ -509,7 +509,7 @@ void Evaluation (int (*prompt_func)()) {
             App.Display();
             break;
         case 6: // Exit program
-            cout << "\nThank you for using our appointment service. Wishing you wellness!" << endl;
+            cout << "\nThank you for using our appointment service. We are here to help whenever you need us!" << endl;
             exit(0); // <- Immediate termination
             break;
         default:
