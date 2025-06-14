@@ -400,11 +400,11 @@ class Appointment {
     // Delete Node and from file
     void Delete ()
     {
-    string id_to_delete;
+    string delete_id;
     bool found = false;
 
     cout << "\nPlease enter the Appointment ID to delete: ";
-    getline(cin, id_to_delete);
+    getline(cin, delete_id);
 
     main_data.open("appointments.txt", ios::in); // Open the main file for reading
     temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
@@ -416,7 +416,7 @@ class Appointment {
         return;
     }
 
-    // Read from the main file and write to the temporary file, skipping the line with the ID to delete
+    // Read main file and write temporary file, skipping the line with the ID to delete
     string line; 
     queue<string> parts; 
     while (getline(main_data, line)) 
@@ -424,13 +424,12 @@ class Appointment {
         parts = splitByComma(line);
         string current_id = parts.front();
 
-        if (current_id != id_to_delete) {
+        if (current_id != delete_id) {
             temp_data << line << endl;
         } else {
             found = true;
         }
     }
-
 
     main_data.close(); // Close the main file after reading
     temp_data.close(); // Close the temporary file after writing
@@ -442,9 +441,9 @@ class Appointment {
     // Output result: If the appointment was found and deleted
     if (found) 
     {
-        cout << "Appointment with ID " << id_to_delete << " deleted successfully." << endl;
+        cout << "Appointment " << delete_id << " deleted successfully." << endl;
     } else {
-        cout << "No appointment found with ID " << id_to_delete << "." << endl;
+        cout << "No appointment found with ID " << delete_id << "." << endl;
     }
 
     // Traverse the linked list to find the node with the matching ID
