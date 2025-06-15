@@ -26,31 +26,31 @@ queue <string> splitByComma (string& sentence) {
 struct app1 {
     string sp_name = "General Consultation"; 
     float sp_price = 120.50;
-};
+} a1;
 struct app2 {
     string sp_name = "Chronic Disease Appointment"; 
     float sp_price = 175.00;
-};
+} a2;
 struct app3 {
     string sp_name = "Preventive Care Visit";
     float sp_price = 20.59;
-};
+} a3;
 struct app4 {
     string sp_name = "Specialist Referral Appointment";
     float sp_price = 225.60;
-};
+} a4;
 struct app5 {
     string sp_name = "Pediatric Check-Up";
     float sp_price = 20.00;
-};
+} a5;
 struct app6 {
     string sp_name = "Prenatal Appointment";
     float sp_price = 110.00;
-};
+} a6;
 struct app7 {
     string sp_name = "Mental Health Session";
     float sp_price = 100.99;
-};
+} a7;
 
 struct Node {
     int id;
@@ -58,6 +58,7 @@ struct Node {
     string date;
     string name;
     float price;
+    string user_id;
     Node* prev;
     Node* next;
 };
@@ -67,6 +68,7 @@ class Appointment {
 
     fstream main_data;
     fstream temp_data;
+    ifstream user_data;
     Node* main_node;
 
     public:
@@ -78,10 +80,6 @@ class Appointment {
 
             main_data.open("appointments.txt", ios::in);
 
-            if (!main_data.is_open()) {
-                cout << "Sorry, the system is unable to access database." << endl;
-            }
-
             // load Nodes
             main_data.clear();
             main_data.seekg(0);
@@ -91,16 +89,11 @@ class Appointment {
                 load = splitByComma(extract);
 
                 Node* new_node = new Node();
-                new_node->id = stoi(load.front());
-                load.pop();
-                new_node->type = load.front();
-                load.pop();
-                new_node->date = load.front();
-                load.pop();
-                new_node->name = load.front();
-                load.pop();
-                new_node->price = stof(load.front());
-                load.pop();
+                new_node->id = stoi(load.front()); load.pop();
+                new_node->type = load.front(); load.pop();
+                new_node->date = load.front(); load.pop();
+                new_node->name = load.front(); load.pop();
+                new_node->price = stof(load.front()); load.pop();
                 new_node->next = nullptr;
                 if (!main_node) {
                     new_node->prev = nullptr;
@@ -118,26 +111,29 @@ class Appointment {
             main_data.close();
         }
 
-        // Add Node and to file (fake database: type, date, id, name, price)
+        // Add Node and to file (fake database: type, date, id, name, price, user_id)
         void Add () {
             main_data.open("appointments.txt", ios::out | ios::app);
+            user_data.open("current_user.txt", ios::in);
 
             srand(time(0));
+
+            string name;
+            string user_id;
 
             int choice;
             string type;
             string date;
             int id = rand();
-            string name;
             float price;
 
-            app1 a1;
-            app2 a2;
-            app3 a3;
-            app4 a4;
-            app5 a5;
-            app6 a6;
-            app7 a7;
+            string setup_userData;
+            queue <string> userData;
+            getline(user_data, setup_userData);
+            userData = splitByComma(setup_userData);
+            user_id = userData.front(); userData.pop();
+            name = userData.front();
+            user_data.close();
 
             cout << "\nPlease select type of appointment: " << endl;
             cout << "1) " << a1.sp_name << endl;
@@ -186,9 +182,6 @@ class Appointment {
                     return;
             }
 
-            cout << "\nPlease enter your name: ";
-            getline(cin, name);
-
             do{
             cout << "\nPlease enter date of visit (dd-mm-yyyy): ";
             getline(cin, date);
@@ -223,7 +216,7 @@ class Appointment {
             break; // Exit the loop if the date is valid
             }while(true);
 
-            main_data << id << "," << type << "," << date << "," << name << "," << price << endl;
+            main_data << id << "," << type << "," << date << "," << name << "," << price << "," << user_id << endl;
 
             Node* new_node = new Node();
             new_node->id = id;
@@ -231,6 +224,7 @@ class Appointment {
             new_node->date = date;
             new_node->name = name;
             new_node->price = price;
+            new_node->user_id = user_id;
             new_node->next = nullptr;
             if (!main_node) {
                 new_node->prev = nullptr;
@@ -251,8 +245,7 @@ class Appointment {
             cout << setw(25) << left << "Appointment ID: " << id << endl;
             cout << setw(25) << left << "Appointment Type: " << type << endl;
             cout << setw(25) << left << "Appointment Date: " << date << endl;
-            cout << setw(25) << left << "Appointment Name: " << name << endl;
-            cout << setw(25) << left << "Appointment Price: " << price << endl;
+            cout << setw(25) << left << "Appointment Price: " << "RM " << price << endl;
             cout << "\nAppointment successfully added!" << endl;
         }
 
@@ -260,156 +253,200 @@ class Appointment {
         void Edit () {
             main_data.open("appointments.txt", ios::in);
             temp_data.open("temp.txt", ios::out);
+            user_data.open("current_user.txt", ios::in);
 
-            app1 a1;
-            app2 a2;
-            app3 a3;
-            app4 a4;
-            app5 a5;
-            app6 a6;
-            app7 a7;
-
-            string id;
-            int choice1;
-            int choice2 = 0;
-            string new_type, new_date, new_name;
+            string id, name, user_id;
+            int choice1, choice2;
+            string new_type, new_date;
             float new_price = 0;
+
+            string setup_userData;
+            queue <string> userData;
+            getline(user_data, setup_userData);
+            userData = splitByComma(setup_userData);
+            user_id = userData.front(); userData.pop();
+            name = userData.front();
+            user_data.close();
+
+            notfound:
 
             cout << "\nPlease enter appointment ID to proceed: ";
             getline(cin, id);
 
-            cout << "What would you like to update in your appointment?" << endl;
-            cout << "1) Appointment Type" << endl;
-            cout << "2) Date of Appointment" << endl;
-            cout << "3) Name of Visitor" << endl;
-            cin >> choice1;
-            cin.ignore();
-
-            if (!main_node) {
-                cout << "Data not found." << endl;
-            } else if (main_node) {
-                Node* temp = main_node;
-
-                while (temp != nullptr) {
-                    if (stoi(id) == temp->id) {
-                        switch (choice1) {
-                            case 1:
-                                cout << "Please select new appointment type: " << endl;
-                                cout << "1) " << a1.sp_name << endl;
-                                cout << "2) " << a2.sp_name << endl;
-                                cout << "3) " << a3.sp_name << endl;
-                                cout << "4) " << a4.sp_name << endl;
-                                cout << "5) " << a5.sp_name << endl;
-                                cout << "6) " << a6.sp_name << endl;
-                                cout << "7) " << a7.sp_name << endl << endl;
-                                cin >> choice2;
-                                cin.ignore();
-
-                                switch (choice2) {
-                                    case 1:
-                                        new_type = a1.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a1.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    case 2:
-                                        new_type = a2.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a2.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    case 3:
-                                        new_type = a3.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a3.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    case 4:
-                                        new_type = a4.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a4.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    case 5:
-                                        new_type = a5.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a5.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    case 6:
-                                        new_type = a6.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a6.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    case 7:
-                                        new_type = a7.sp_name;
-                                        temp->type = new_type;
-                                        new_price = a7.sp_price;
-                                        temp->price = new_price;
-                                        break;
-                                    default:
-                                        cout << "Invalid input." << endl;
-                                        break;
-                                }
-
-                                break;
-
-                            case 2:
-                                cout << "Please enter the NEW date: ";
-                                getline(cin, new_date);
-
-                                temp->date = new_date;
-
-                                break;
-                            
-                            case 3:
-                                cout << "Please enter the NEW name of visitor: ";
-                                getline(cin, new_name);
-
-                                temp->name = new_name;
-
-                                break;
-
-                            default:
-                                cout << "Invalid input." << endl;
-                                break;
-                        }
-                        break;
-                    }
-                    temp = temp->next;
+            main_data.clear();
+            main_data.seekg(0);
+            string checker_extract;
+            queue <string> checker_data;
+            while (getline(main_data, checker_extract)) {
+                checker_data = splitByComma(checker_extract);
+                if (checker_data.front() == id) {
+                    goto found;
                 }
             }
 
+            cout << "\nAPPOINTMENT NOT FOUND" << endl;
+            goto notfound;
+
+            found:
+
+            cout << "\nWhat would you like to update in your appointment?" << endl;
+            cout << "1) Appointment Type" << endl;
+            cout << "2) Date of Appointment" << endl;
+            cout << "Your Response: ";
+            cin >> choice1;
+            cin.ignore();
+            cout << endl;
+
+            Node* temp = main_node;
+            int day, month, year;
+            bool err_toggle = false;
+            while (temp != nullptr) {
+                if (stoi(id) == temp->id) {
+                    switch (choice1) {
+                        case 1:
+                            cout << "\nPlease select new appointment type: " << endl;
+                            cout << "1) " << a1.sp_name << endl;
+                            cout << "2) " << a2.sp_name << endl;
+                            cout << "3) " << a3.sp_name << endl;
+                            cout << "4) " << a4.sp_name << endl;
+                            cout << "5) " << a5.sp_name << endl;
+                            cout << "6) " << a6.sp_name << endl;
+                            cout << "7) " << a7.sp_name << endl << endl;
+                            cout << "Your Response: ";
+                            cin >> choice2;
+                            cin.ignore();
+
+                            switch (choice2) {
+                                case 1:
+                                    new_type = a1.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a1.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                case 2:
+                                    new_type = a2.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a2.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                case 3:
+                                    new_type = a3.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a3.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                case 4:
+                                    new_type = a4.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a4.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                case 5:
+                                    new_type = a5.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a5.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                case 6:
+                                    new_type = a6.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a6.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                case 7:
+                                    new_type = a7.sp_name;
+                                    temp->type = new_type;
+                                    new_price = a7.sp_price;
+                                    temp->price = new_price;
+                                    break;
+                                default:
+                                    cout << "Invalid input." << endl;
+                                    break;
+                            }
+
+                            break;
+
+                        case 2:
+                            wrong_date:
+
+                            cout << "\nPlease enter the new date: ";
+                            getline(cin, new_date);
+
+                            if (new_date.length() != 10 || new_date[2] != '-' || new_date[5] != '-')
+                            {
+                                cout << "Invalid date format. Please use dd-mm-yyyy." << endl;
+                                err_toggle = true;
+                            }
+                            else
+                            {
+                                day = stoi(new_date.substr(0, 2));
+                                month = stoi(new_date.substr(3, 2));
+                                year = stoi(new_date.substr(6, 4));
+                                
+                                if (day < 1 || day > 31) 
+                                {
+                                    cout << "Invalid day. Please enter a value between 01 and 31." << endl;
+                                    err_toggle = true;
+                                }
+
+                                if (month < 1 || month > 12) 
+                                {
+                                    cout << "Invalid month. Please enter a value between 01 and 12." << endl;
+                                    err_toggle = true;
+                                }
+
+                                if (year < 2025 || year > 2100) 
+                                {
+                                    cout << "Invalid year. Please enter a year between 2025 and 2100." << endl;
+                                    err_toggle = true;
+                                }
+                            }
+
+                            if (err_toggle == true) {
+                                goto wrong_date;
+                            }
+
+                            temp->date = new_date;
+
+                            break;
+                        
+                        default:
+                            cout << "\nInvalid input." << endl;
+                            break;
+                    }
+                    break;
+                }
+                temp = temp->next;
+            }
+
+            main_data.clear();
+            main_data.seekg(0);
             string extract;
             queue <string> data;
             while (getline(main_data, extract)) {
                 data = splitByComma(extract);
 
-                if (data.front() != id) 
-                {
+                if (data.front() != id) {
                     temp_data << extract << endl;
-                }
-                else if (data.front() == id) 
-                {
-                    string same_id = data.front();
-                    data.pop();
-                    string type = data.front();
-                    data.pop();
-                    string date = data.front();
-                    data.pop();
-                    string name = data.front();
-                    data.pop();
-                    string price = data.front();
-                    data.pop();
+                } else {
+                    string same_id = data.front(); data.pop();
+                    string type = data.front(); data.pop();
+                    string date = data.front(); data.pop();
+                    string name = data.front(); data.pop();
+                    string price = data.front(); data.pop();
 
-                    if (!new_type.empty()) {
-                        temp_data << same_id << "," << new_type << "," << date << "," << name << "," << new_price;
-                    } else if (!new_date.empty()) {
-                        temp_data << same_id << "," << type << "," << new_date << "," << name << "," << price;
-                    } else if (!new_name.empty()) {
-                        temp_data << same_id << "," << type << "," << date << "," << new_name << "," << price;
-                    }
+                    string out_type = !new_type.empty() ? new_type : type;
+                    string out_date = !new_date.empty() ? new_date : date;
+                    float  out_price = new_price != 0 ? new_price : stof(price);
+
+                    temp_data << same_id << "," << out_type << "," << out_date << "," << name << "," << out_price << "," << user_id << endl;
+                
+                    cout << "\nNEW APPOINTMENT DETAILS" << endl;
+                    cout << "--------------------------" << endl;
+                    cout << setw(25) << left << "Appointment ID: " << same_id << endl;
+                    cout << setw(25) << left << "Appointment Type: " << out_type << endl;
+                    cout << setw(25) << left << "Appointment Date: " << out_date << endl;
+                    cout << setw(25) << left << "Appointment Price: " << "RM " << out_price << endl;
                 }
             }
 
@@ -418,8 +455,6 @@ class Appointment {
 
             remove("appointments.txt");
             rename("temp.txt", "appointments.txt");
-
-            cout << "Data successfully edited!" << endl;
         }
 
     // Delete Node and from file
@@ -646,6 +681,116 @@ class Appointment {
 
 }App;
 
+// Authentication (id, username, password)
+bool Auth () {
+    fstream users_file;
+    fstream user_file;
+    
+    users_file.open("users.txt", ios::out | ios::in | ios::app);
+    user_file.open("current_user.txt", ios::out | ios::trunc);
+
+    again1:
+    again2:
+    again3:
+
+    int choice;
+    string password, username, user_id;
+    bool toggle = false;
+    
+    cout << "Do you wish to register or login" << endl;
+    cout << "1) Login \n2) Register" << endl;
+    cout << "\nYour Response: ";
+    cin >> choice;
+    cin.ignore();
+    cout << endl;
+
+    users_file.clear();
+    users_file.seekg(0);
+
+    if (choice == 1) 
+    {
+        cout << "Please enter your ID: ";
+        getline(cin, user_id);
+        cout << "Please enter your password: ";
+        getline(cin, password);
+        cout << endl;
+
+        string extract;
+        queue <string> data;
+        string check_id, check_password;
+        while (getline(users_file, extract)) {
+            data = splitByComma(extract);
+
+            check_id = data.front(); data.pop();
+            username = data.front(); data.pop();
+            check_password = data.front();
+
+            if (user_id == check_id && password == check_password) 
+            {
+                user_file << check_id << "," << username << endl;
+                users_file.close();
+                user_file.close();
+                cout << "Authentication Successful!" << endl << endl;
+                return true;
+            }
+        }
+
+        cout << "Wrong ID or password. Please try again." << endl << endl;
+        goto again1;
+    }
+    else if (choice == 2)
+    {
+        cout << "Please enter your ID: ";
+        getline(cin, user_id);
+        cout << "Please enter your username: ";
+        getline(cin, username);
+        cout << "Please enter your password: ";
+        getline(cin, password);
+        cout << endl;
+
+        string extract;
+        queue <string> data;
+        string check_id, check_username;
+        while (getline(users_file, extract)) {
+            data = splitByComma(extract);
+
+            check_id = data.front(); data.pop();
+            check_username = data.front();
+
+            if (user_id == check_id && username == check_username) 
+            {
+                toggle = true;
+                break;
+            }
+        }
+
+        if (toggle == true) 
+        {
+            cout << "Your username or ID has been taken. Please try again." << endl << endl;
+            goto again2;
+        }
+        else
+        {
+            users_file.clear();
+            users_file.seekp(0, ios::end);
+            users_file << user_id << "," << username << "," << password << endl;
+            user_file << user_id << "," << username << endl;
+            users_file.close();
+            user_file.close();
+            return true;
+        }
+    }
+    else
+    {
+        cout << "Invalid input. Please try again." << endl << endl;
+        goto again3;
+    }
+
+    users_file.close();
+    user_file.close();
+    return false;
+}
+
 // Prompt main user actions
 int Prompt () {
     int choice;
@@ -691,29 +836,33 @@ void Evaluation (int (*prompt_func)()) {
 int main () 
 {
     char other_request;
-    // Let user to choose continue or exit the program
-    do
-    {
-        Evaluation(&Prompt); // Pass the function pointer to Evaluation
+    bool authentication = Auth();
+
+    if (authentication == true) {
+        // Let user to choose continue or exit the program
         do
         {
-            cout << "\nWould you like to perform another operation? (Y/N): ";
-            cin >> other_request;
-            cin.ignore(); // Clear the newline character./
-            cout << "\n------------------------------------\n";
-
-            if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n')
+            Evaluation(&Prompt); // Pass the function pointer to Evaluation
+            do
             {
-                cout << "\nInvalid input. Please enter Y or N." << endl;
-            }
-        }while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
-        
-    } while (other_request == 'Y' || other_request == 'y');
+                cout << "\nWould you like to perform another operation? (Y/N): ";
+                cin >> other_request;
+                cin.ignore(); // Clear the newline character./
+                cout << "\n------------------------------------\n";
 
-    if (other_request == 'N' || other_request == 'n')
-    {
-        cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
-    } 
+                if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n')
+                {
+                    cout << "\nInvalid input. Please enter Y or N." << endl;
+                }
+            }while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
+            
+        } while (other_request == 'Y' || other_request == 'y');
+    
+        if (other_request == 'N' || other_request == 'n')
+        {
+            cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
+        } 
+    }
 
     system("pause"); // works only for Window
     return 0;
