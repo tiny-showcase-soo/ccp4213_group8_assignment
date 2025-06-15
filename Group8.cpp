@@ -58,6 +58,7 @@ struct Node {
     string date;
     string name;
     float price;
+    string user_id;
     Node* prev;
     Node* next;
 };
@@ -67,6 +68,7 @@ class Appointment {
 
     fstream main_data;
     fstream temp_data;
+    ifstream user_data;
     Node* main_node;
 
     public:
@@ -109,18 +111,29 @@ class Appointment {
             main_data.close();
         }
 
-        // Add Node and to file (fake database: type, date, id, name, price)
+        // Add Node and to file (fake database: type, date, id, name, price, user_id)
         void Add () {
             main_data.open("appointments.txt", ios::out | ios::app);
+            user_data.open("current_user.txt", ios::in);
 
             srand(time(0));
+
+            string name;
+            string user_id;
 
             int choice;
             string type;
             string date;
             int id = rand();
-            string name;
             float price;
+
+            string setup_userData;
+            queue <string> userData;
+            getline(user_data, setup_userData);
+            userData = splitByComma(setup_userData);
+            user_id = userData.front(); userData.pop();
+            name = userData.front();
+            user_data.close();
 
             cout << "\nPlease select type of appointment: " << endl;
             cout << "1) " << a1.sp_name << endl;
@@ -169,9 +182,6 @@ class Appointment {
                     return;
             }
 
-            cout << "\nPlease enter your name: ";
-            getline(cin, name);
-
             do{
             cout << "\nPlease enter date of visit (dd-mm-yyyy): ";
             getline(cin, date);
@@ -206,7 +216,7 @@ class Appointment {
             break; // Exit the loop if the date is valid
             }while(true);
 
-            main_data << id << "," << type << "," << date << "," << name << "," << price << endl;
+            main_data << id << "," << type << "," << date << "," << name << "," << price << "," << user_id << endl;
 
             Node* new_node = new Node();
             new_node->id = id;
@@ -214,6 +224,7 @@ class Appointment {
             new_node->date = date;
             new_node->name = name;
             new_node->price = price;
+            new_node->user_id = user_id;
             new_node->next = nullptr;
             if (!main_node) {
                 new_node->prev = nullptr;
@@ -234,7 +245,6 @@ class Appointment {
             cout << setw(25) << left << "Appointment ID: " << id << endl;
             cout << setw(25) << left << "Appointment Type: " << type << endl;
             cout << setw(25) << left << "Appointment Date: " << date << endl;
-            cout << setw(25) << left << "Appointment Name: " << name << endl;
             cout << setw(25) << left << "Appointment Price: " << "RM " << price << endl;
             cout << "\nAppointment successfully added!" << endl;
         }
@@ -243,11 +253,20 @@ class Appointment {
         void Edit () {
             main_data.open("appointments.txt", ios::in);
             temp_data.open("temp.txt", ios::out);
+            user_data.open("current_user.txt", ios::in);
 
-            string id;
+            string id, name, user_id;
             int choice1, choice2;
-            string new_type, new_date, new_name;
+            string new_type, new_date;
             float new_price = 0;
+
+            string setup_userData;
+            queue <string> userData;
+            getline(user_data, setup_userData);
+            userData = splitByComma(setup_userData);
+            user_id = userData.front(); userData.pop();
+            name = userData.front();
+            user_data.close();
 
             notfound:
 
@@ -273,10 +292,10 @@ class Appointment {
             cout << "\nWhat would you like to update in your appointment?" << endl;
             cout << "1) Appointment Type" << endl;
             cout << "2) Date of Appointment" << endl;
-            cout << "3) Name of Visitor" << endl << endl;
             cout << "Your Response: ";
             cin >> choice1;
             cin.ignore();
+            cout << endl;
 
             Node* temp = main_node;
             int day, month, year;
@@ -391,14 +410,6 @@ class Appointment {
 
                             break;
                         
-                        case 3:
-                            cout << "\nPlease enter the new name of visitor: ";
-                            getline(cin, new_name);
-
-                            temp->name = new_name;
-
-                            break;
-
                         default:
                             cout << "\nInvalid input." << endl;
                             break;
@@ -426,18 +437,16 @@ class Appointment {
 
                     string out_type = !new_type.empty() ? new_type : type;
                     string out_date = !new_date.empty() ? new_date : date;
-                    string out_name = !new_name.empty() ? new_name : name;
                     float  out_price = new_price != 0 ? new_price : stof(price);
 
-                    temp_data << same_id << "," << out_type << "," << out_date << "," << out_name << "," << out_price << endl;
+                    temp_data << same_id << "," << out_type << "," << out_date << "," << name << "," << out_price << "," << user_id << endl;
                 
                     cout << "\nNEW APPOINTMENT DETAILS" << endl;
                     cout << "--------------------------" << endl;
                     cout << setw(25) << left << "Appointment ID: " << same_id << endl;
                     cout << setw(25) << left << "Appointment Type: " << out_type << endl;
                     cout << setw(25) << left << "Appointment Date: " << out_date << endl;
-                    cout << setw(25) << left << "Appointment Name: " << out_name << endl;
-                    cout << setw(25) << left << "Appointment Price: " << out_price << endl;
+                    cout << setw(25) << left << "Appointment Price: " << "RM " << out_price << endl;
                 }
             }
 
