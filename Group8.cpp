@@ -197,7 +197,7 @@ class Appointment {
             cout << "\nPlease enter date of visit (dd-mm-yyyy): ";
             getline(cin, date);
             // check if date format is valid
-                if (date.length() != 10 || date[2] != '-' || date[5] != '-')
+            if (date.length() != 10 || date[2] != '-' || date[5] != '-')
             {
                 cout << "Invalid date format. Please use dd-mm-yyyy." << endl;
                 continue;
@@ -250,6 +250,13 @@ class Appointment {
 
             main_data.close();
 
+            cout << "\nNEW APPOINTMENT DETAILS" << endl;
+            cout << "-------------------------------------" << endl;
+            cout << setw(25) << left << "Appointment ID: " << id << endl;
+            cout << setw(25) << left << "Appointment Type: " << type << endl;
+            cout << setw(25) << left << "Appointment Date: " << date << endl;
+            cout << setw(25) << left << "Appointment Name: " << name << endl;
+            cout << setw(25) << left << "Appointment Price: " << price << endl;
             cout << "\nAppointment successfully added!" << endl;
         }
 
