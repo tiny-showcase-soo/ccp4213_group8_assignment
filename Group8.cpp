@@ -672,6 +672,116 @@ class Appointment {
 
 }App;
 
+// Authentication (id, username, password)
+bool Auth () {
+    fstream users_file;
+    fstream user_file;
+    
+    users_file.open("users.txt", ios::out | ios::in | ios::app);
+    user_file.open("current_user.txt", ios::out | ios::trunc);
+
+    again1:
+    again2:
+    again3:
+
+    int choice;
+    string password, username, user_id;
+    bool toggle = false;
+    
+    cout << "Do you wish to register or login" << endl;
+    cout << "1) Login \n2) Register" << endl;
+    cout << "\nYour Response: ";
+    cin >> choice;
+    cin.ignore();
+    cout << endl;
+
+    users_file.clear();
+    users_file.seekg(0);
+
+    if (choice == 1) 
+    {
+        cout << "Please enter your ID: ";
+        getline(cin, user_id);
+        cout << "Please enter your password: ";
+        getline(cin, password);
+        cout << endl;
+
+        string extract;
+        queue <string> data;
+        string check_id, check_password;
+        while (getline(users_file, extract)) {
+            data = splitByComma(extract);
+
+            check_id = data.front(); data.pop();
+            username = data.front(); data.pop();
+            check_password = data.front();
+
+            if (user_id == check_id && password == check_password) 
+            {
+                user_file << check_id << "," << username << endl;
+                users_file.close();
+                user_file.close();
+                cout << "Authentication Successful!" << endl << endl;
+                return true;
+            }
+        }
+
+        cout << "Wrong ID or password. Please try again." << endl << endl;
+        goto again1;
+    }
+    else if (choice == 2)
+    {
+        cout << "Please enter your ID: ";
+        getline(cin, user_id);
+        cout << "Please enter your username: ";
+        getline(cin, username);
+        cout << "Please enter your password: ";
+        getline(cin, password);
+        cout << endl;
+
+        string extract;
+        queue <string> data;
+        string check_id, check_username;
+        while (getline(users_file, extract)) {
+            data = splitByComma(extract);
+
+            check_id = data.front(); data.pop();
+            check_username = data.front();
+
+            if (user_id == check_id && username == check_username) 
+            {
+                toggle = true;
+                break;
+            }
+        }
+
+        if (toggle == true) 
+        {
+            cout << "Your username or ID has been taken. Please try again." << endl << endl;
+            goto again2;
+        }
+        else
+        {
+            users_file.clear();
+            users_file.seekp(0, ios::end);
+            users_file << user_id << "," << username << "," << password << endl;
+            user_file << user_id << "," << username << endl;
+            users_file.close();
+            user_file.close();
+            return true;
+        }
+    }
+    else
+    {
+        cout << "Invalid input. Please try again." << endl << endl;
+        goto again3;
+    }
+
+    users_file.close();
+    user_file.close();
+    return false;
+}
+
 // Prompt main user actions
 int Prompt () {
     int choice;
@@ -717,29 +827,33 @@ void Evaluation (int (*prompt_func)()) {
 int main () 
 {
     char other_request;
-    // Let user to choose continue or exit the program
-    do
-    {
-        Evaluation(&Prompt); // Pass the function pointer to Evaluation
+    bool authentication = Auth();
+
+    if (authentication == true) {
+        // Let user to choose continue or exit the program
         do
         {
-            cout << "\nWould you like to perform another operation? (Y/N): ";
-            cin >> other_request;
-            cin.ignore(); // Clear the newline character./
-            cout << "\n------------------------------------\n";
-
-            if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n')
+            Evaluation(&Prompt); // Pass the function pointer to Evaluation
+            do
             {
-                cout << "\nInvalid input. Please enter Y or N." << endl;
-            }
-        }while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
-        
-    } while (other_request == 'Y' || other_request == 'y');
+                cout << "\nWould you like to perform another operation? (Y/N): ";
+                cin >> other_request;
+                cin.ignore(); // Clear the newline character./
+                cout << "\n------------------------------------\n";
 
-    if (other_request == 'N' || other_request == 'n')
-    {
-        cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
-    } 
+                if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n')
+                {
+                    cout << "\nInvalid input. Please enter Y or N." << endl;
+                }
+            }while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
+            
+        } while (other_request == 'Y' || other_request == 'y');
+    
+        if (other_request == 'N' || other_request == 'n')
+        {
+            cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
+        } 
+    }
 
     system("pause"); // works only for Window
     return 0;
