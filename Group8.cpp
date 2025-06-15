@@ -519,10 +519,18 @@ void Evaluation (int (*prompt_func)()) {
 }
  
 int main () {
-    Evaluation(&Prompt); // Pass the function pointer to Evaluation
+    char other_request;
+    // Let user to choose continue or exit the program
+    do
+    {
+        Evaluation(&Prompt); // Pass the function pointer to Evaluation
+        cout << "\nWould you like to perform another operation? (Y/N): ";
+        cin >> other_request;
+        cin.ignore(); // Clear the newline character./
+        cout << "\n------------------------------------\n";
+    } while (other_request == 'Y' || other_request == 'y');
 
-
-
+    cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
     system("pause"); // works only for Window
     return 0;
 }
