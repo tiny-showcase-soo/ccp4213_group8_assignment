@@ -68,7 +68,7 @@ class Appointment {
     Node* main_node;
 
     public:
-    // constructor, welcome msg
+        // constructor, welcome msg
         Appointment () {
             cout << "------------------------------------" << endl;
             cout << "WELCOME, BOOK YOUR APPOINTMENT HERE!" << endl;
@@ -118,13 +118,10 @@ class Appointment {
 
         // Add Node and to file (fake database: type, date, id, name, price)
         void Add () {
-            // init file
             main_data.open("appointments.txt", ios::out | ios::app);
 
-            // init random
             srand(time(0));
 
-            // init var
             int choice;
             string type;
             string date;
@@ -132,7 +129,6 @@ class Appointment {
             string name;
             float price;
 
-            // init appointments
             app1 a1;
             app2 a2;
             app3 a3;
@@ -220,13 +216,11 @@ class Appointment {
             cout << "\nAppointment successfully added!" << endl;
         }
 
-    // Edit Node and to file
+        // Edit Node and to file
         void Edit () {
-            // open file
             main_data.open("appointments.txt", ios::in);
             temp_data.open("temp.txt", ios::out);
 
-            // init appointments
             app1 a1;
             app2 a2;
             app3 a3;
@@ -235,14 +229,12 @@ class Appointment {
             app6 a6;
             app7 a7;
 
-            // init var
             string id;
             int choice1;
             int choice2 = 0;
             string new_type, new_date, new_name;
             float new_price = 0;
 
-            // prompt user input
             cout << "\nPlease enter appointment ID to proceed: ";
             getline(cin, id);
 
@@ -253,7 +245,6 @@ class Appointment {
             cin >> choice1;
             cin.ignore();
 
-            // change Node data
             if (!main_node) {
                 cout << "Data not found." << endl;
             } else if (main_node) {
@@ -350,8 +341,6 @@ class Appointment {
                 }
             }
 
-            // change file data
-
             string extract;
             queue <string> data;
             while (getline(main_data, extract)) {
@@ -374,7 +363,6 @@ class Appointment {
                     string price = data.front();
                     data.pop();
 
-                    // check NULL var
                     if (!new_type.empty()) {
                         temp_data << same_id << "," << new_type << "," << date << "," << name << "," << new_price;
                     } else if (!new_date.empty()) {
