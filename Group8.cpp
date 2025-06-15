@@ -6,6 +6,8 @@
 #include <ctime>
 #include <cstdlib>
 #include <string>
+#include <iomanip>
+#include <algorithm>
 
 using namespace std;
 
@@ -402,15 +404,160 @@ class Appointment {
 
         }
 
-    // Search Node
-        void Search () {
+       // Helper function to convert string to lowercase for case-insensitive comparison
+    string toLower(string str)
+    {
+        transform(str.begin(), str.end(), str.begin(), ::tolower);
+        return str;
+    }
 
+    // Search appointment by ID in the linked list
+    void Search()
+    {
+        int searchID;
+        cout << "Enter appointment ID to search: ";
+        cin >> searchID;
+        cin.ignore();
+
+        // Check if the appointment list is empty
+        if (!main_node)
+        {
+            cout << "Sorry~ No appointments in the system.\n";
+            return;
         }
 
-    // Display Node
-        void Display () {
+        // Traverse the linked list to find the appointment
+        Node *current = main_node;
+        bool found = false;
 
+        while (current != nullptr)
+        {
+            if (current->id == searchID)
+            {
+                found = true;
+                // Display the found appointment with formatted output
+                cout << "\nAppointment found!" << endl;
+                cout << "-------------------------------------------------------------------------------------------------------" << endl;
+                cout << left << setw(10) << "ID"
+                     << setw(50) << "Type"
+                     << setw(15) << "Date"
+                     << setw(20) << "Name"
+                     << setw(10) << "Price" << endl;
+                cout << "-------------------------------------------------------------------------------------------------------" << endl;
+
+                cout << left << setw(10) << current->id
+                     << setw(50) << current->type
+                     << setw(15) << current->date
+                     << setw(20) << current->name
+                     << setw(10) << fixed << setprecision(2) << current->price << endl;
+                cout << "-------------------------------------------------------------------------------------------------------" << endl;
+                break;
+            }
+            current = current->next;
         }
+
+        if (!found)
+        {
+            cout << "Sorry~ Appointment not found.\n";
+        }
+    }
+
+    // Display all appointments or filter by username
+    void Display()
+    {
+        cout << "Display Options:\n";
+        cout << "1. Display all\n";
+        cout << "2. Display by username\n";
+        cout << "Enter your choice: ";
+
+        int choice;
+        cin >> choice;
+        cin.ignore();
+
+        string username;
+        if (choice == 2)
+        {
+            cout << "Enter username: ";
+            getline(cin, username);
+        }
+
+        // Check if the appointment list is empty
+        if (!main_node)
+        {
+            cout << "Sorry~ No appointments found.\n";
+            return;
+        }
+
+        // Create vector to store appointments for sorting
+        vector<Node *> appointments;
+        Node *current = main_node;
+
+        // Collect appointments based on user's choice
+        while (current != nullptr)
+        {
+            if (choice == 1 || (choice == 2 && toLower(current->name) == toLower(username)))
+            {
+                appointments.push_back(current);
+            }
+            current = current->next;
+        }
+
+        if (appointments.empty())
+        {
+            cout << "Sorry~ No appointments found.\n";
+            return;
+        }
+
+        // Sort appointments by ID using Selection Sort
+        for (int i = 0; i < appointments.size() - 1; i++)
+        {
+            int min_idx = i;
+            for (int j = i + 1; j < appointments.size(); j++)
+            {
+                if (appointments[j]->id < appointments[min_idx]->id)
+                {
+                    min_idx = j;
+                }
+            }
+            // Swap if minimum element is not at current position
+            if (min_idx != i)
+            {
+                Node *temp = appointments[i];
+                appointments[i] = appointments[min_idx];
+                appointments[min_idx] = temp;
+            }
+        }
+
+        // Display header based on user's choice
+        if (choice == 1)
+        {
+            cout << "\nBelow are the list of all appointments:" << endl;
+        }
+        else
+        {
+            cout << "\nAppointments found! Below are the list of appointments for " << username << ":" << endl;
+        }
+
+        // Display the formatted table header
+        cout << "-------------------------------------------------------------------------------------------------------" << endl;
+        cout << left << setw(10) << "ID"
+             << setw(50) << "Type"
+             << setw(15) << "Date"
+             << setw(20) << "Name"
+             << setw(10) << "Price" << endl;
+        cout << "-------------------------------------------------------------------------------------------------------" << endl;
+
+        // Display each appointment with formatted output
+        for (auto appointment : appointments)
+        {
+            cout << left << setw(10) << appointment->id
+                 << setw(50) << appointment->type
+                 << setw(15) << appointment->date
+                 << setw(20) << appointment->name
+                 << setw(10) << fixed << setprecision(2) << appointment->price << endl;
+        }
+        cout << "-------------------------------------------------------------------------------------------------------" << endl;
+    }
 
     // destructor (Not needed yet)
 
