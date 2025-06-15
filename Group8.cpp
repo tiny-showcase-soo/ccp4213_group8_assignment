@@ -24,11 +24,11 @@ queue <string> splitByComma (string& sentence) {
 
 // appointment menus
 struct app1 {
-    string sp_name = "General Consultation";
+    string sp_name = "General Consultation"; 
     float sp_price = 120.50;
 };
 struct app2 {
-    string sp_name = "Chronic Disease Appointment";
+    string sp_name = "Chronic Disease Appointment"; 
     float sp_price = 175.00;
 };
 struct app3 {
@@ -189,8 +189,39 @@ class Appointment {
             cout << "\nPlease enter your name: ";
             getline(cin, name);
 
-            cout << "\nPlease enter date of visit: ";
+            do{
+            cout << "\nPlease enter date of visit (dd-mm-yyyy): ";
             getline(cin, date);
+            // check if date format is valid
+                if (date.length() != 10 || date[2] != '-' || date[5] != '-')
+            {
+                cout << "Invalid date format. Please use dd-mm-yyyy." << endl;
+                continue;
+            }
+            // Check if day, month, and year are valid
+            int day = stoi(date.substr(0, 2));
+            int month = stoi(date.substr(3, 2));
+            int year = stoi(date.substr(6, 4));
+            
+            if (day < 1 || day > 31) 
+            {
+                cout << "Invalid day. Please enter a value between 01 and 31." << endl;
+                continue;
+            }
+
+            if (month < 1 || month > 12) 
+            {
+                cout << "Invalid month. Please enter a value between 01 and 12." << endl;
+                continue;
+            }
+
+            if (year < 2025 || year > 2100) 
+            {
+                cout << "Invalid year. Please enter a year between 2025 and 2100." << endl;
+                continue;
+            }
+            break; // Exit the loop if the date is valid
+            }while(true);
 
             main_data << id << "," << type << "," << date << "," << name << "," << price << endl;
 
@@ -240,7 +271,7 @@ class Appointment {
             cout << "\nPlease enter appointment ID to proceed: ";
             getline(cin, id);
 
-            cout << "Please tell us which data to change: " << endl;
+            cout << "What would you like to update in your appointment?" << endl;
             cout << "1) Appointment Type" << endl;
             cout << "2) Date of Appointment" << endl;
             cout << "3) Name of Visitor" << endl;
@@ -385,8 +416,68 @@ class Appointment {
         }
 
     // Delete Node and from file
-        void Delete () {
+    void Delete ()
+    {
+    string delete_id;
+    bool found = false;
 
+    cout << "\nPlease enter the Appointment ID to delete: ";
+    getline(cin, delete_id);
+
+    main_data.open("appointments.txt", ios::in); // Open the main file for reading
+    temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
+
+    // Check if files opened successfully
+    if (!main_data || !temp_data) 
+    {
+        cout << "File error." << endl;
+        return;
+    }
+
+    // Read main file and write temporary file, skipping the line with the ID to delete
+    string line; 
+    queue<string> parts; 
+    while (getline(main_data, line)) 
+    {
+        parts = splitByComma(line);
+        string current_id = parts.front();
+
+        if (current_id != delete_id) {
+            temp_data << line << endl;
+        } else {
+            found = true;
+        }
+    }
+
+    main_data.close(); // Close the main file after reading
+    temp_data.close(); // Close the temporary file after writing
+
+    // Replace the main file with the temporary file
+    remove("appointments.txt"); 
+    rename("temp.txt", "appointments.txt"); 
+
+    // Output result: If the appointment was found and deleted
+    if (found) 
+    {
+        cout << "Appointment " << delete_id << " deleted successfully." << endl;
+    } else {
+        cout << "No appointment found with ID " << delete_id << ". Kindly check the ID and try again." << endl;
+    }
+
+    // Traverse the linked list to find the node with the matching ID
+    Node* temp = main_node; 
+    while (temp != nullptr) 
+    {
+        if (temp->id == stoi(delete_id))
+        {
+            if (temp->prev) temp->prev->next = temp->next;
+            if (temp->next) temp->next->prev = temp->prev;
+            if (temp == main_node) main_node = temp->next;
+            delete temp;
+            break;
+        }
+        temp = temp->next; 
+    }
         }
 
        // Helper function to convert string to lowercase for case-insensitive comparison
@@ -407,7 +498,7 @@ class Appointment {
         // Check if the appointment list is empty
         if (!main_node)
         {
-            cout << "Sorry~ No appointments in the system.\n";
+            cout << "No appointment found with ID " << searchID << ". Please review the ID and try again." ;
             return;
         }
 
@@ -443,7 +534,7 @@ class Appointment {
 
         if (!found)
         {
-            cout << "Sorry~ Appointment not found.\n";
+            cout << "Sorry~ No appointments found.\n." ;
         }
     }
 
@@ -469,7 +560,7 @@ class Appointment {
         // Check if the appointment list is empty
         if (!main_node)
         {
-            cout << "Sorry~ No appointments found.\n";
+            cout << "No appointment found with name " << username << ". Kindly review the name and try again.";
             return;
         }
 
@@ -552,10 +643,10 @@ class Appointment {
 int Prompt () {
     int choice;
     cout << "Please select one action: " << endl;
-    cout << "1) Add appointment. \n2) Delete appointment. \n3) Edit appointment. \n4) Search appointment. \n5) Display appointment." << endl;
+    cout << "1) Add appointment. \n2) Delete appointment. \n3) Edit appointment. \n4) Search appointment. \n5) Display appointment. \n6) Exit program." << endl;
     cout << "\nYour Response: ";
     cin >> choice;
-    cin.ignore();
+    cin.ignore(); // Clear the newline character from the input buffer
 
     return choice;
 }
@@ -565,20 +656,24 @@ void Evaluation (int (*prompt_func)()) {
     int choice = prompt_func();
 
     switch (choice) {
-        case 1:
+        case 1: // Add appointment
             App.Add();
             break;
-        case 2:
+        case 2: // Delete appointment
             App.Delete();
             break;
-        case 3:
+        case 3: // Edit appointment
             App.Edit();
             break;
-        case 4:
+        case 4: // Search appointment
             App.Search();
             break;
-        case 5:
+        case 5: // Display all appointments
             App.Display();
+            break;
+        case 6: // Exit program
+            cout << "\nThank you for using our appointment service. We are here to help whenever you need us!" << endl;
+            exit(0); // <- Immediate termination
             break;
         default:
             cout << "Invalid input." << endl;
@@ -586,12 +681,33 @@ void Evaluation (int (*prompt_func)()) {
     }
 }
  
-int main () {
-    Evaluation(&Prompt);
+int main () 
+{
+    char other_request;
+    // Let user to choose continue or exit the program
+    do
+    {
+        Evaluation(&Prompt); // Pass the function pointer to Evaluation
+        do
+        {
+            cout << "\nWould you like to perform another operation? (Y/N): ";
+            cin >> other_request;
+            cin.ignore(); // Clear the newline character./
+            cout << "\n------------------------------------\n";
 
+            if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n')
+            {
+                cout << "\nInvalid input. Please enter Y or N." << endl;
+            }
+        }while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
+        
+    } while (other_request == 'Y' || other_request == 'y');
 
+    if (other_request == 'N' || other_request == 'n')
+    {
+        cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
+    } 
 
     system("pause"); // works only for Window
     return 0;
 }
-
