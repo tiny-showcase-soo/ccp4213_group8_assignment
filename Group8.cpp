@@ -81,9 +81,6 @@ class Appointment {
             if (!main_data.is_open()) {
                 cout << "Sorry, the system is unable to access database." << endl;
             }
-            if (!temp_data.is_open()) {
-                cout << "Sorry, the system is unable to configure database." << endl;
-            }
 
             // load Nodes
             main_data.clear();
