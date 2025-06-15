@@ -193,8 +193,39 @@ class Appointment {
             cout << "\nPlease enter your name: ";
             getline(cin, name);
 
-            cout << "\nPlease enter date of visit: ";
+            do{
+            cout << "\nPlease enter date of visit (dd-mm-yyyy): ";
             getline(cin, date);
+            // check if date format is valid
+                if (date.length() != 10 || date[2] != '-' || date[5] != '-')
+            {
+                cout << "Invalid date format. Please use dd-mm-yyyy." << endl;
+                continue;
+            }
+            // Check if day, month, and year are valid
+            int day = stoi(date.substr(0, 2));
+            int month = stoi(date.substr(3, 2));
+            int year = stoi(date.substr(6, 4));
+            
+            if (day < 1 || day > 31) 
+            {
+                cout << "Invalid day. Please enter a value between 01 and 31." << endl;
+                continue;
+            }
+
+            if (month < 1 || month > 12) 
+            {
+                cout << "Invalid month. Please enter a value between 01 and 12." << endl;
+                continue;
+            }
+
+            if (year < 2025 || year > 2100) 
+            {
+                cout << "Invalid year. Please enter a year between 2025 and 2100." << endl;
+                continue;
+            }
+            break; // Exit the loop if the date is valid
+            }while(true);
 
             main_data << id << "," << type << "," << date << "," << name << "," << price << endl;
 
@@ -442,7 +473,7 @@ class Appointment {
     {
         cout << "Appointment " << delete_id << " deleted successfully." << endl;
     } else {
-        cout << "No appointment found with ID " << delete_id << ". Please check the ID and try again." << endl;
+        cout << "No appointment found with ID " << delete_id << ". Kindly check the ID and try again." << endl;
     }
 
     // Traverse the linked list to find the node with the matching ID
@@ -479,7 +510,7 @@ class Appointment {
         // Check if the appointment list is empty
         if (!main_node)
         {
-            cout << "Sorry~ No appointments in the system.\n";
+            cout << "No appointment found with ID " << searchID << ". Please review the ID and try again." ;
             return;
         }
 
@@ -515,7 +546,7 @@ class Appointment {
 
         if (!found)
         {
-            cout << "Sorry~ Appointment not found.\n";
+            cout << "Sorry~ No appointments found.\n." ;
         }
     }
 
@@ -541,7 +572,7 @@ class Appointment {
         // Check if the appointment list is empty
         if (!main_node)
         {
-            cout << "Sorry~ No appointments found.\n";
+            cout << "No appointment found with name " << username << ". Kindly review the name and try again.";
             return;
         }
 
@@ -662,20 +693,33 @@ void Evaluation (int (*prompt_func)()) {
     }
 }
  
-int main () {
+int main () 
+{
     char other_request;
     // Let user to choose continue or exit the program
     do
     {
         Evaluation(&Prompt); // Pass the function pointer to Evaluation
-        cout << "\nWould you like to perform another operation? (Y/N): ";
-        cin >> other_request;
-        cin.ignore(); // Clear the newline character./
-        cout << "\n------------------------------------\n";
+        do
+        {
+            cout << "\nWould you like to perform another operation? (Y/N): ";
+            cin >> other_request;
+            cin.ignore(); // Clear the newline character./
+            cout << "\n------------------------------------\n";
+
+            if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n')
+            {
+                cout << "\nInvalid input. Please enter Y or N." << endl;
+            }
+        }while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
+        
     } while (other_request == 'Y' || other_request == 'y');
 
-    cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
+    if (other_request == 'N' || other_request == 'n')
+    {
+        cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
+    } 
+
     system("pause"); // works only for Window
     return 0;
 }
-
