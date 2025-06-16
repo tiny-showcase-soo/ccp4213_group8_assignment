@@ -851,7 +851,9 @@ bool Auth () {
     int choice;
     string password, username, user_id;
     bool toggle = false;
-    
+
+
+
     cout << "Do you wish to register or login" << endl;
     cout << "1) Login \n2) Register" << endl;
     cout << "\nYour Response: ";
@@ -958,6 +960,8 @@ bool Auth () {
                 cout << "\nYour Response: ";
                 cin >> choice;
                 cout << endl;
+            } else if (admin_count > max_admin) {
+                cout << "Admin is full. You will automatically be assigned as a patient." << endl;
             }
 
             switch (choice) {
