@@ -427,7 +427,7 @@ class Appointment {
                 data = splitByComma(extract);
 
                 if (data.front() != id) {
-                    temp_data << extract << endl;
+                    temp_data << extract << endl; 
                 } else {
                     string same_id = data.front(); data.pop();
                     string type = data.front(); data.pop();
@@ -717,17 +717,18 @@ bool Auth () {
 
         string extract;
         queue <string> data;
-        string check_id, check_password;
+        string check_id, check_password, status;
         while (getline(users_file, extract)) {
             data = splitByComma(extract);
 
             check_id = data.front(); data.pop();
             username = data.front(); data.pop();
-            check_password = data.front();
+            check_password = data.front(); data.pop();
+            status = data.front();
 
             if (user_id == check_id && password == check_password) 
             {
-                user_file << check_id << "," << username << endl;
+                user_file << check_id << "," << username << "," << status << endl;
                 users_file.close();
                 user_file.close();
                 cout << "Authentication Successful!" << endl << endl;
@@ -750,14 +751,14 @@ bool Auth () {
 
         string extract;
         queue <string> data;
-        string check_id, check_username;
+        string check_id, check_username, status;
         while (getline(users_file, extract)) {
             data = splitByComma(extract);
 
             check_id = data.front(); data.pop();
             check_username = data.front();
 
-            if (user_id == check_id && username == check_username) 
+            if (user_id == check_id || username == check_username) 
             {
                 toggle = true;
                 break;
@@ -771,10 +772,51 @@ bool Auth () {
         }
         else
         {
+            statusAgain:
+
+            int choice = 1;
+            int admin_count = 0;
+            int max_admin = 2;
+            string status;
+
+            users_file.clear();
+            users_file.seekg(0);
+
+            string extract_admin;
+            queue <string> admin_data;
+            while (getline(users_file, extract_admin)) {
+                admin_data = splitByComma(extract_admin);
+                for (int i = 0; i < 3; i++) {
+                    admin_data.pop();
+                }
+                if (admin_data.front() == "admin") {
+                    ++admin_count;
+                }
+            }
+
+            if (admin_count < max_admin) {
+                cout << "Are you a patient or an admin?\n1) Patient\n2) Admin" << endl;
+                cout << "\nYour Response: ";
+                cin >> choice;
+                cout << endl;
+            }
+
+            switch (choice) {
+                case 1:
+                    status = "patient";
+                    break;
+                case 2:
+                    status = "admin";
+                    break;
+                default:
+                    cout << "Invalid input. Please try again." << endl << endl;
+                    goto statusAgain;
+            }
+
             users_file.clear();
             users_file.seekp(0, ios::end);
-            users_file << user_id << "," << username << "," << password << endl;
-            user_file << user_id << "," << username << endl;
+            users_file << user_id << "," << username << "," << password << "," << status << endl;
+            user_file << user_id << "," << username << "," << status << endl;
             users_file.close();
             user_file.close();
             return true;
