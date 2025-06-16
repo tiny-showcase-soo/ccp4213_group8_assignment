@@ -95,6 +95,7 @@ class Appointment {
                 new_node->date = load.front(); load.pop();
                 new_node->name = load.front(); load.pop();
                 new_node->price = stof(load.front()); load.pop();
+                new_node->user_id = load.front();load.pop();                
                 new_node->next = nullptr;
                 if (!main_node) {
                     new_node->prev = nullptr;
@@ -580,19 +581,35 @@ class Appointment {
     }
 
     // Search appointment by ID in the linked list
-    void Search()
+     void Search()
     {
-        int searchID;
-        cout << "Enter appointment ID to search: ";
-        cin >> searchID;
-        cin.ignore();
+        // Read current user's status
+        user_data.open("current_user.txt", ios::in);
+        string user_info;
+        queue<string> user_data_queue;
+        getline(user_data, user_info);
+        user_data_queue = splitByComma(user_info);
+        string current_user_id = user_data_queue.front();
+        user_data_queue.pop();
+        string current_username = user_data_queue.front();
+        user_data_queue.pop();
+        string user_status = user_data_queue.front();
+        user_data.close();
 
         // Check if the appointment list is empty
         if (!main_node)
         {
-            cout << "No appointment found with ID " << searchID << ". Please review the ID and try again." ;
+            cout << "\n===============================================" << endl;
+            cout << "There are no appointments in the system now." << endl;
+            cout << "===============================================\n"
+                 << endl;
             return;
         }
+
+        int searchID;
+        cout << "Enter appointment ID to search: ";
+        cin >> searchID;
+        cin.ignore();
 
         // Traverse the linked list to find the appointment
         Node *current = main_node;
@@ -602,6 +619,12 @@ class Appointment {
         {
             if (current->id == searchID)
             {
+                // For regular users, only show appointments that belong to them
+                if (user_status == "patient" && current->user_id != current_user_id)
+                {
+                    break; // Skip this appointment and continue searching
+                }
+
                 found = true;
                 // Display the found appointment with formatted output
                 cout << "\nAppointment found!" << endl;
@@ -626,53 +649,106 @@ class Appointment {
 
         if (!found)
         {
-            cout << "Sorry~ No appointments found.\n." ;
+            cout << "\n===============================================" << endl;
+            cout << "No appointment found with ID " << searchID << "." << endl;
+            cout << "===============================================\n"
+                 << endl;
         }
     }
 
     // Display all appointments or filter by username
     void Display()
     {
-        cout << "Display Options:\n";
-        cout << "1. Display all\n";
-        cout << "2. Display by username\n";
-        cout << "Enter your choice: ";
+        // Read current user's status
+        user_data.open("current_user.txt", ios::in);
+        string user_info;
+        queue<string> user_data_queue;
+        getline(user_data, user_info);
+        user_data_queue = splitByComma(user_info);
+        string current_user_id = user_data_queue.front();
+        user_data_queue.pop();
+        string current_username = user_data_queue.front();
+        user_data_queue.pop();
+        string user_status = user_data_queue.front();
+        user_data.close();
 
-        int choice;
-        cin >> choice;
-        cin.ignore();
-
-        string username;
-        if (choice == 2)
-        {
-            cout << "Enter username: ";
-            getline(cin, username);
-        }
-
-        // Check if the appointment list is empty
+        // Check if the appointment list is empty first
         if (!main_node)
         {
-            cout << "No appointment found with name " << username << ". Kindly review the name and try again.";
+            cout << "\n===============================================" << endl;
+            cout << "There are no appointments in the system now." << endl;
+            cout << "===============================================\n"
+                 << endl;
             return;
+        }
+
+        int choice;
+        string username;
+
+        if (user_status == "admin")
+        {
+            // Admin gets both options
+            cout << "Display Options:\n";
+            cout << "1. Display all\n";
+            cout << "2. Display by username\n";
+            cout << "Enter your choice: ";
+            cin >> choice;
+            cin.ignore();
+
+            if (choice == 2)
+            {
+                cout << "Enter username: ";
+                getline(cin, username);
+            }
+        }
+        else
+        {
+            // Regular users only see their own appointments
+            choice = 1; // Force choice to 1 for regular users
         }
 
         // Create vector to store appointments for sorting
         vector<Node *> appointments;
         Node *current = main_node;
 
-        // Collect appointments based on user's choice
+        // Collect appointments based on user's choice and role
         while (current != nullptr)
         {
-            if (choice == 1 || (choice == 2 && toLower(current->name) == toLower(username)))
+            if (user_status == "admin")
             {
-                appointments.push_back(current);
+                // Admin can see all appointments or filter by username
+                if (choice == 1 || (choice == 2 && toLower(current->name) == toLower(username)))
+                {
+                    appointments.push_back(current);
+                }
+            }
+            else
+            {
+                // Regular users can only see their own appointments
+                if (current->user_id == current_user_id)
+                {
+                    appointments.push_back(current);
+                }
             }
             current = current->next;
         }
 
         if (appointments.empty())
         {
-            cout << "Sorry~ No appointments found.\n";
+            if (user_status == "admin")
+            {
+                cout << "\n===============================================" << endl;
+                cout << "No appointments found." << endl;
+                cout << "===============================================\n"
+                     << endl;
+            }
+            else
+            {
+                cout << "\n===============================================" << endl;
+                cout << "You have no appointments." << endl;
+                cout << "===============================================\n"
+                     << endl;
+            }
             return;
         }
 
@@ -696,14 +772,21 @@ class Appointment {
             }
         }
 
-        // Display header based on user's choice
-        if (choice == 1)
+        // Display header based on user's role
+        if (user_status == "admin")
         {
-            cout << "\nBelow are the list of all appointments:" << endl;
+            if (choice == 1)
+            {
+                cout << "\nBelow are all appointments in the system:" << endl;
+            }
+            else
+            {
+                cout << "\nAppointments found for user " << username << ":" << endl;
+            }
         }
         else
         {
-            cout << "\nAppointments found! Below are the list of appointments for " << username << ":" << endl;
+            cout << "\nBelow are your appointments:" << endl;
         }
 
         // Display the formatted table header
