@@ -508,69 +508,91 @@ class Appointment {
             rename("temp.txt", "appointments.txt");
         }
 
-    // Delete Node and from file
-    void Delete ()
-    {
-    string delete_id;
-    bool found = false;
-
-    cout << "\nPlease enter the Appointment ID to delete: ";
-    getline(cin, delete_id);
-
-    main_data.open("appointments.txt", ios::in); // Open the main file for reading
-    temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
-
-    // Check if files opened successfully
-    if (!main_data || !temp_data) 
-    {
-        cout << "File error." << endl;
-        return;
-    }
-
-    // Read main file and write temporary file, skipping the line with the ID to delete
-    string line; 
-    queue<string> parts; 
-    while (getline(main_data, line)) 
-    {
-        parts = splitByComma(line);
-        string current_id = parts.front();
-
-        if (current_id != delete_id) {
-            temp_data << line << endl;
-        } else {
-            found = true;
-        }
-    }
-
-    main_data.close(); // Close the main file after reading
-    temp_data.close(); // Close the temporary file after writing
-
-    // Replace the main file with the temporary file
-    remove("appointments.txt"); 
-    rename("temp.txt", "appointments.txt"); 
-
-    // Output result: If the appointment was found and deleted
-    if (found) 
-    {
-        cout << "Appointment " << delete_id << " deleted successfully." << endl;
-    } else {
-        cout << "No appointment found with ID " << delete_id << ". Kindly check the ID and try again." << endl;
-    }
-
-    // Traverse the linked list to find the node with the matching ID
-    Node* temp = main_node; 
-    while (temp != nullptr) 
-    {
-        if (temp->id == stoi(delete_id))
+        // Delete Node and from file
+        void Delete ()
         {
-            if (temp->prev) temp->prev->next = temp->next;
-            if (temp->next) temp->next->prev = temp->prev;
-            if (temp == main_node) main_node = temp->next;
-            delete temp;
-            break;
-        }
-        temp = temp->next; 
-    }
+            wrong_id:
+
+            string delete_id, user_id;
+            bool found = false, is_admin = false;
+
+            user_data.open("current_user.txt", ios::in);
+            string check_admin;
+            queue <string> admin_data;
+            getline(user_data, check_admin);
+            admin_data = splitByComma(check_admin);
+            user_id = admin_data.front();
+            for (int i = 0; i < 2; i++) admin_data.pop();
+            if (admin_data.front() == "admin") is_admin = true;
+            user_data.close();
+
+            cout << "\nPlease enter the Appointment ID to delete: ";
+            getline(cin, delete_id);
+
+            main_data.open("appointments.txt", ios::in); // Open the main file for reading
+            temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
+
+            // Check if files opened successfully
+            if (!main_data || !temp_data) 
+            {
+                cout << "File error." << endl;
+                return;
+            }
+
+            // Read main file and write temporary file, skipping the line with the ID to delete
+            string line; 
+            queue<string> parts; 
+            while (getline(main_data, line)) 
+            {
+                parts = splitByComma(line);
+                string current_id = parts.front();
+                for (int i = 0; i < 5; i++) {
+                    parts.pop();
+                }
+                string check_user_id = parts.front();
+
+                if (current_id != delete_id) {
+                    temp_data << line << endl;
+                } else {
+                    found = true;
+                    if (!is_admin && user_id != check_user_id) {
+                        cout << "Sorry, you are not allowed to modify this appointment." << endl;
+                        main_data.close();
+                        temp_data.close();
+                        goto wrong_id;
+                    }
+                }
+            }
+
+            main_data.close();
+            temp_data.close();
+
+            // Replace the main file with the temporary file
+            remove("appointments.txt"); 
+            rename("temp.txt", "appointments.txt"); 
+
+            // Output result: If the appointment was found and deleted
+            if (found) 
+            {
+                cout << "Appointment " << delete_id << " deleted successfully." << endl;
+            } else {
+                cout << "No appointment found with ID " << delete_id << ". Kindly check the ID and try again." << endl;
+            }
+
+            // Traverse the linked list to find the node with the matching ID
+            Node* temp = main_node; 
+            while (temp != nullptr) 
+            {
+                if (temp->id == stoi(delete_id))
+                {
+                    if (temp->prev) temp->prev->next = temp->next;
+                    if (temp->next) temp->next->prev = temp->prev;
+                    if (temp == main_node) main_node = temp->next;
+                    delete temp;
+                    break;
+                }
+                temp = temp->next; 
+            }
         }
 
        // Helper function to convert string to lowercase for case-insensitive comparison
@@ -819,12 +841,12 @@ bool Auth () {
     fstream users_file;
     fstream user_file;
     
-    users_file.open("users.txt", ios::out | ios::in | ios::app);
-    user_file.open("current_user.txt", ios::out | ios::trunc);
-
     again1:
     again2:
     again3:
+
+    users_file.open("users.txt", ios::out | ios::in | ios::app);
+    user_file.open("current_user.txt", ios::out | ios::trunc);
 
     int choice;
     string password, username, user_id;
@@ -870,6 +892,8 @@ bool Auth () {
         }
 
         cout << "Wrong ID or password. Please try again." << endl << endl;
+        users_file.close();
+        user_file.close();
         goto again1;
     }
     else if (choice == 2)
@@ -901,6 +925,8 @@ bool Auth () {
         if (toggle == true) 
         {
             cout << "Your username or ID has been taken. Please try again." << endl << endl;
+            users_file.close();
+            user_file.close();
             goto again2;
         }
         else
@@ -958,6 +984,8 @@ bool Auth () {
     else
     {
         cout << "Invalid input. Please try again." << endl << endl;
+        users_file.close();
+        user_file.close();
         goto again3;
     }
 
