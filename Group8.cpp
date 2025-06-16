@@ -513,6 +513,25 @@ class Appointment {
     string delete_id;
     bool found = false;
 
+    // Determine if current user is admin or patient
+    ifstream current_user_file("current_user.txt");
+    string current_user_line;
+    string current_user_status;
+    string current_user_id;
+
+    if (getline(current_user_file, current_user_line)) // Read the current user line
+    {
+        queue<string> user_parts = splitByComma(current_user_line);
+        if (!user_parts.empty()) // Extract user ID and status
+        {
+            current_user_id = user_parts.front(); user_parts.pop(); // skip user ID
+            if (!user_parts.empty()) user_parts.pop(); // skip username
+            if (!user_parts.empty()) current_user_status = user_parts.front(); // get user status
+        }
+    }
+    current_user_file.close(); // Close the current user file
+    bool is_admin = (current_user_status == "admin"); // Check if the user is admin
+
     cout << "\nPlease enter the Appointment ID to delete: ";
     getline(cin, delete_id);
 
@@ -529,15 +548,48 @@ class Appointment {
     // Read main file and write temporary file, skipping the line with the ID to delete
     string line; 
     queue<string> parts; 
+    
     while (getline(main_data, line)) 
     {
-        parts = splitByComma(line);
+        parts = splitByComma(line); 
         string current_id = parts.front();
+        string user_id;
+        // Get user_id from the end of the line
+        vector<string> temp_vec; // Vector to hold parts temporarily
+        queue<string> temp_parts = parts; // Copy parts to a temporary queue
+        
+        while (!temp_parts.empty()) 
+        {
+            temp_vec.push_back(temp_parts.front()); // Store each part in the vector
+            temp_parts.pop(); // Remove the front element from the queue
+        }
+        if (!temp_vec.empty()) // Check if the vector is not empty
+        {
+            user_id = temp_vec.back(); // Get the last element as user_id
+        }
 
-        if (current_id != delete_id) {
-            temp_data << line << endl;
-        } else {
-            found = true;
+        if (!is_admin) // if the user is not admin
+        {
+            // If the current ID does not match the delete ID or the user ID does not match the current user ID
+            if (current_id != delete_id || user_id != current_user_id) 
+            { 
+                temp_data << line << endl; // Write the line to the temporary file
+            } 
+            else
+            {
+                found = true; // Mark as found if the ID matches and user ID matches
+            }
+        }
+        else // if the user is admin
+        {
+            if (current_id != delete_id) // If the current ID does not match the delete ID
+            { 
+                temp_data << line << endl; // Write the line to the temporary file
+            } 
+            else 
+            {
+                found = true; // Mark as found if the ID matches
+            }
         }
     }
 
@@ -558,21 +610,22 @@ class Appointment {
 
     // Traverse the linked list to find the node with the matching ID
     Node* temp = main_node; 
-    while (temp != nullptr) 
+    while (temp != nullptr)  // Traverse the linked list
     {
-        if (temp->id == stoi(delete_id))
+        // If the ID matches, delete the node
+        if (temp->id == stoi(delete_id)) 
         {
-            if (temp->prev) temp->prev->next = temp->next;
-            if (temp->next) temp->next->prev = temp->prev;
-            if (temp == main_node) main_node = temp->next;
-            delete temp;
+            if (temp->prev) temp->prev->next = temp->next; // Link the previous node to the next node
+            if (temp->next) temp->next->prev = temp->prev; // Link the next node to the previous node
+            if (temp == main_node) main_node = temp->next; // If the node is the head, update the head pointer
+            delete temp; // Delete the node
             break;
         }
-        temp = temp->next; 
+        temp = temp->next; // Move to the next node
     }
-        }
+    }
 
-       // Helper function to convert string to lowercase for case-insensitive comparison
+    // Helper function to convert string to lowercase for case-insensitive comparison
     string toLower(string str)
     {
         transform(str.begin(), str.end(), str.begin(), ::tolower);
