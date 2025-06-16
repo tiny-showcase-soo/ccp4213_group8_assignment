@@ -460,72 +460,112 @@ class Appointment {
     // Delete Node and from file
     void Delete ()
     {
-    string delete_id;
-    bool found = false;
+        string delete_id;
+        bool found = false;
+        string C_userID, C_userName, C_userStatus;
 
-    cout << "\nPlease enter the Appointment ID to delete: ";
-    getline(cin, delete_id);
-
-    main_data.open("appointments.txt", ios::in); // Open the main file for reading
-    temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
-
-    // Check if files opened successfully
-    if (!main_data || !temp_data) 
-    {
-        cout << "File error." << endl;
-        return;
-    }
-
-    // Read main file and write temporary file, skipping the line with the ID to delete
-    string line; 
-    queue<string> parts; 
-    while (getline(main_data, line)) 
-    {
-        parts = splitByComma(line);
-        string current_id = parts.front();
-
-        if (current_id != delete_id) {
-            temp_data << line << endl;
-        } else {
-            found = true;
-        }
-    }
-
-    main_data.close(); // Close the main file after reading
-    temp_data.close(); // Close the temporary file after writing
-
-    // Replace the main file with the temporary file
-    remove("appointments.txt"); 
-    rename("temp.txt", "appointments.txt"); 
-
-    // Output result: If the appointment was found and deleted
-    if (found) 
-    {
-        cout << "Appointment " << delete_id << " deleted successfully." << endl;
-    } else {
-        cout << "No appointment found with ID " << delete_id << ". Kindly check the ID and try again." << endl;
-    }
-
-    // Traverse the linked list to find the node with the matching ID
-    Node* temp = main_node; 
-    while (temp != nullptr) 
-    {
-        if (temp->id == stoi(delete_id))
+        // Read current user info
+        user_data.open("current_user.txt", ios::in);
+        if (user_data.is_open()) 
         {
-            if (temp->prev) temp->prev->next = temp->next;
-            if (temp->next) temp->next->prev = temp->prev;
-            if (temp == main_node) main_node = temp->next;
-            delete temp;
-            break;
+            string user_info;
+            getline(user_data, user_info); // Read the user info and store it into user_info
+            queue<string> user_parts = splitByComma(user_info); // Split the user info into parts
+            C_userID = user_parts.front(); user_parts.pop(); // Set the user ID into current_user_id
+            C_userName = user_parts.front(); user_parts.pop(); // Set the username into current_username
+            C_userStatus = user_parts.front(); // Set the status into current_status
+            user_data.close(); // Close the user data file
         }
-        temp = temp->next; 
+
+        cout << "\nPlease enter the Appointment ID to delete: ";
+        getline(cin, delete_id); // Get the appointment ID to delete
+
+        main_data.open("appointments.txt", ios::in); // Open the main file for reading
+        temp_data.open("temp.txt", ios::out); // Open a temporary file for writing
+
+        // Check if files opened successfully
+        if (!main_data || !temp_data) 
+        {
+            cout << "File error." << endl;
+            return;
+        }
+
+        // Read main file and write temporary file, skipping the line with the ID to delete
+        string line; 
+        queue<string> parts; 
+        while (getline(main_data, line)) 
+        {
+            parts = splitByComma(line); // Split the line into parts
+            string C_id = parts.front(); parts.pop(); 
+            parts.pop(); // Skip type
+            parts.pop(); // Skip date
+            parts.pop(); // Skip name
+            parts.pop(); // Skip price
+            string appointment_user_id = parts.front(); // Get the user_id of the appointment
+
+            // Allow deletion if user is admin OR if it's their own appointment
+            if (C_id != delete_id || (C_userStatus == "admin") || (C_userStatus == "patient" && appointment_user_id == C_userID)) 
+            {
+                temp_data << line << endl;
+            } else {
+                found = true;
+            }
+        }
+
+        main_data.close(); // Close the main file after reading
+        temp_data.close(); // Close the temporary file after writing
+
+        // Replace the main file with the temporary file
+        remove("appointments.txt"); 
+        rename("temp.txt", "appointments.txt"); 
+
+        // Output result based on user type and deletion status
+        if (found) 
+        {
+            // If the appointment is found, delete it
+            cout << "Appointment " << delete_id << " deleted successfully." << endl;
+
+            // Update the linked list
+            try {
+                int delete_id_int = stoi(delete_id); // Convert string to int safely
+                Node* temp = main_node; 
+                while (temp != nullptr) 
+                {
+                    if (temp->id == delete_id_int && 
+                        ((C_userStatus == "admin") || 
+                         (C_userStatus == "patient" && temp->user_id == C_userID)))
+                    {
+                        if (temp->prev) temp->prev->next = temp->next;
+                        if (temp->next) temp->next->prev = temp->prev;
+                        if (temp == main_node) main_node = temp->next;
+                        delete temp;
+                        break;
+                    }
+                    temp = temp->next; 
+                }
+            } catch (const std::exception& e) {
+                cout << "Error: An unexpected error occurred while updating the appointment list." << endl;
+            }
+        } 
+        else 
+        {
+            if (C_userStatus == "patient") 
+            {
+                // If the user is a patient, they can only delete their own appointments
+                cout << "You can only delete your own appointments. Please check the appointment ID and try again." << endl;
+            }
+            else 
+            {
+                // If the user is a admin, and incorrect id is entered
+                cout << "No appointment found with ID " << delete_id << ". Kindly check the ID and try again." << endl;
+            }
+        }
     }
-        }
 
        // Helper function to convert string to lowercase for case-insensitive comparison
     string toLower(string str)
     {
-        transform(str.begin(), str.end(), str.begin(), ::tolower);
+        transform(str.begin(), str.end(), str.begin(), ::tolower); 
         return str;
     }
 
@@ -704,11 +744,12 @@ bool Auth () {
     cin.ignore();
     cout << endl;
 
-    users_file.clear();
-    users_file.seekg(0);
+    users_file.clear(); // Clear any error flags
+    users_file.seekg(0); // Move the file pointer to the beginning
 
-    if (choice == 1) 
+    if (choice == 1) // Login
     {
+        // Prompt user for ID and password
         cout << "Please enter your ID: ";
         getline(cin, user_id);
         cout << "Please enter your password: ";
@@ -718,6 +759,7 @@ bool Auth () {
         string extract;
         queue <string> data;
         string check_id, check_password, status;
+        // Read the users file to check credentials
         while (getline(users_file, extract)) {
             data = splitByComma(extract);
 
@@ -725,7 +767,7 @@ bool Auth () {
             username = data.front(); data.pop();
             check_password = data.front(); data.pop();
             status = data.front();
-
+            // Check if the entered ID and password match any record
             if (user_id == check_id && password == check_password) 
             {
                 user_file << check_id << "," << username << "," << status << endl;
@@ -735,12 +777,13 @@ bool Auth () {
                 return true;
             }
         }
-
+        // If no match found, prompt user to try again
         cout << "Wrong ID or password. Please try again." << endl << endl;
         goto again1;
     }
-    else if (choice == 2)
+    else if (choice == 2) // Register
     {
+        // Prompt user for ID, username, and password
         cout << "Please enter your ID: ";
         getline(cin, user_id);
         cout << "Please enter your username: ";
@@ -749,6 +792,7 @@ bool Auth () {
         getline(cin, password);
         cout << endl;
 
+        // Check if the ID or username already exists
         string extract;
         queue <string> data;
         string check_id, check_username, status;
@@ -757,7 +801,7 @@ bool Auth () {
 
             check_id = data.front(); data.pop();
             check_username = data.front();
-
+            
             if (user_id == check_id || username == check_username) 
             {
                 toggle = true;
@@ -765,12 +809,13 @@ bool Auth () {
             }
         }
 
+        // If ID or username is taken, prompt user to try again
         if (toggle == true) 
         {
             cout << "Your username or ID has been taken. Please try again." << endl << endl;
             goto again2;
         }
-        else
+        else // If ID and username are available, proceed with registration
         {
             statusAgain:
 
@@ -779,12 +824,14 @@ bool Auth () {
             int max_admin = 2;
             string status;
 
-            users_file.clear();
-            users_file.seekg(0);
+            users_file.clear(); // Clear any error flags
+            users_file.seekg(0); // Move the file pointer to the beginning
 
-            string extract_admin;
-            queue <string> admin_data;
-            while (getline(users_file, extract_admin)) {
+            string extract_admin; 
+            queue <string> admin_data; // Queue to store admin data
+            // Count the number of admins in the file
+            while (getline(users_file, extract_admin)) 
+            {
                 admin_data = splitByComma(extract_admin);
                 for (int i = 0; i < 3; i++) {
                     admin_data.pop();
@@ -793,15 +840,18 @@ bool Auth () {
                     ++admin_count;
                 }
             }
-
-            if (admin_count < max_admin) {
+            //if the number of admins is less than the maximum allowed, prompt user for status
+            if (admin_count < max_admin) 
+            {
                 cout << "Are you a patient or an admin?\n1) Patient\n2) Admin" << endl;
                 cout << "\nYour Response: ";
                 cin >> choice;
                 cout << endl;
             }
-
-            switch (choice) {
+  
+            // Set status based on user choice
+            switch (choice) 
+            {
                 case 1:
                     status = "patient";
                     break;
