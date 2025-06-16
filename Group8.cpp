@@ -69,6 +69,7 @@ class Appointment {
     fstream main_data;
     fstream temp_data;
     ifstream user_data;
+    ifstream users_data;
     Node* main_node;
 
     public:
@@ -251,30 +252,71 @@ class Appointment {
 
         // Edit Node and to file
         void Edit () {
-            main_data.open("appointments.txt", ios::in);
+            adminEdit:
+
             temp_data.open("temp.txt", ios::out);
             user_data.open("current_user.txt", ios::in);
+            users_data.open("users.txt", ios::in);
 
             string id, name, user_id;
             int choice1, choice2;
             string new_type, new_date;
             float new_price = 0;
 
-            string setup_userData;
-            queue <string> userData;
-            getline(user_data, setup_userData);
-            userData = splitByComma(setup_userData);
-            user_id = userData.front(); userData.pop();
-            name = userData.front();
+            string extract_check_admin;
+            queue <string> check_admin_data;
+            getline(user_data, extract_check_admin);
+            check_admin_data = splitByComma(extract_check_admin);
+            for (int i = 0; i < 2; i++) {
+                check_admin_data.pop();
+            }
+            if (check_admin_data.front() == "patient") {
+                string setup_userData;
+                queue <string> userData;
+
+                user_data.clear();
+                user_data.seekg(0);
+
+                getline(user_data, setup_userData);
+                userData = splitByComma(setup_userData);
+                user_id = userData.front(); userData.pop();
+                name = userData.front();
+            } else if (check_admin_data.front() == "admin") {
+                cout << "\nPlease enter the user ID: ";
+                getline(cin, user_id);
+
+                string extract_changing_user;
+                queue <string> changing_user_data;
+                bool toggle = false;
+                while (getline(users_data, extract_changing_user)) {
+                    changing_user_data = splitByComma(extract_changing_user);
+                    if (!changing_user_data.empty() && changing_user_data.front() == user_id) {
+                        toggle = true;
+                        break;
+                    }
+                }
+
+                if (toggle) {
+                    user_id = changing_user_data.front(); changing_user_data.pop();
+                    name = changing_user_data.front();
+                } else {
+                    cout << "\nUser not found. Please try again." << endl;
+                    users_data.close();
+                    user_data.close();
+                    goto adminEdit;
+                }
+            }
+            users_data.close();
             user_data.close();
 
+            user_no_app:
             notfound:
+
+            main_data.open("appointments.txt", ios::in);
 
             cout << "\nPlease enter appointment ID to proceed: ";
             getline(cin, id);
 
-            main_data.clear();
-            main_data.seekg(0);
             string checker_extract;
             queue <string> checker_data;
             while (getline(main_data, checker_extract)) {
@@ -285,17 +327,26 @@ class Appointment {
             }
 
             cout << "\nAPPOINTMENT NOT FOUND" << endl;
+            main_data.close();
             goto notfound;
 
             found:
 
+            queue <string> test_checker_data = checker_data;
+            for (int i = 0; i < 5; i++) {
+                test_checker_data.pop();
+            }
+            if (test_checker_data.front() != user_id) {
+                cout << "User do not have this appointment. Please try again." << endl;
+                goto user_no_app;
+            }
+
             cout << "\nWhat would you like to update in your appointment?" << endl;
             cout << "1) Appointment Type" << endl;
-            cout << "2) Date of Appointment" << endl;
+            cout << "2) Date of Appointment" << endl << endl;
             cout << "Your Response: ";
             cin >> choice1;
             cin.ignore();
-            cout << endl;
 
             Node* temp = main_node;
             int day, month, year;
@@ -431,8 +482,7 @@ class Appointment {
                 } else {
                     string same_id = data.front(); data.pop();
                     string type = data.front(); data.pop();
-                    string date = data.front(); data.pop();
-                    string name = data.front(); data.pop();
+                    string date = data.front(); data.pop(); data.pop();
                     string price = data.front(); data.pop();
 
                     string out_type = !new_type.empty() ? new_type : type;
