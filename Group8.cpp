@@ -12,7 +12,7 @@
 
 using namespace std;
 
-// string splitter func
+// Splits a comma-separated string into a queue of strings
 queue <string> splitByComma (string& sentence) {
     string extract;
     queue <string> result;
@@ -23,7 +23,7 @@ queue <string> splitByComma (string& sentence) {
     return result;
 }
 
-// Helper: Get validated integer input
+// Prompts the user for an integer input with validation
 int getIntInput(const string& prompt) {
     int value;
     cout << prompt;
@@ -36,7 +36,7 @@ int getIntInput(const string& prompt) {
     return value;
 }
 
-// appointment menus
+// Appointment type structures with default names and prices
 struct app1 { string sp_name = "General Consultation"; float sp_price = 120.50; } a1;
 struct app2 { string sp_name = "Chronic Disease Appointment"; float sp_price = 175.00; } a2;
 struct app3 { string sp_name = "Preventive Care Visit"; float sp_price = 20.59; } a3;
@@ -45,6 +45,7 @@ struct app5 { string sp_name = "Pediatric Check-Up"; float sp_price = 20.00; } a
 struct app6 { string sp_name = "Prenatal Appointment"; float sp_price = 110.00; } a6;
 struct app7 { string sp_name = "Mental Health Session"; float sp_price = 100.99; } a7;
 
+// Doubly linked list node for appointments
 struct Node {
     int id;
     string type;
@@ -56,14 +57,16 @@ struct Node {
     Node* next;
 };
 
+// Main Appointment class handling all appointment operations
 class Appointment {
-    fstream main_data;
-    fstream temp_data;
-    ifstream user_data;
-    ifstream users_data;
-    Node* main_node;
+    fstream main_data;      // File stream for appointments.txt
+    fstream temp_data;      // File stream for temp.txt (used in edit/delete)
+    ifstream user_data;     // File stream for current_user.txt
+    ifstream users_data;    // File stream for users.txt
+    Node* main_node;        // Head pointer for the linked list
 
 public:
+    // Constructor: Loads appointments from file into linked list
     Appointment () {
         cout << "==================================================" << endl;
         cout << "        Welcome to the Appointment System         " << endl;
@@ -78,8 +81,9 @@ public:
         queue <string> load;
         while (getline(main_data, extract)) {
             load = splitByComma(extract);
-            if (load.size() < 6) continue; // Safety
+            if (load.size() < 6) continue; // Skip malformed lines
 
+            // Create and populate a new node
             Node* new_node = new Node();
             new_node->id = stoi(load.front()); load.pop();
             new_node->type = load.front(); load.pop();
@@ -88,6 +92,8 @@ public:
             new_node->price = stof(load.front()); load.pop();
             new_node->user_id = load.front(); load.pop();
             new_node->next = nullptr;
+
+            // Insert node at the end of the list
             if (!main_node) {
                 new_node->prev = nullptr;
                 main_node = new_node;
@@ -101,6 +107,7 @@ public:
         main_data.close();
     }
 
+    // Adds a new appointment (to file and linked list)
     void Add () {
         main_data.open("appointments.txt", ios::out | ios::app);
         user_data.open("current_user.txt", ios::in);
@@ -111,6 +118,7 @@ public:
         string type, date;
         float price;
 
+        // Get current user's name and ID
         queue <string> userData;
         if (getline(user_data, setup_userData)) {
             userData = splitByComma(setup_userData);
@@ -119,6 +127,7 @@ public:
         }
         user_data.close();
 
+        // Prompt for appointment type
         cout << "\n--------------------------------------------------" << endl;
         cout << "Add New Appointment" << endl;
         cout << "--------------------------------------------------" << endl;
@@ -133,6 +142,7 @@ public:
         cout << "--------------------------------------------------" << endl;
         choice = getIntInput("Enter your choice (1-7): ");
 
+        // Set appointment type and price based on choice
         switch (choice) {
             case 1: type = a1.sp_name; price = a1.sp_price; break;
             case 2: type = a2.sp_name; price = a2.sp_price; break;
@@ -144,6 +154,7 @@ public:
             default: cout << "[!] Invalid input. Appointment not added." << endl; main_data.close(); return;
         }
 
+        // Prompt for and validate date input
         do {
             cout << "Enter the date of your appointment (dd-mm-yyyy): ";
             getline(cin, date);
@@ -160,8 +171,10 @@ public:
             break;
         } while (true);
 
+        // Write new appointment to file
         main_data << id << "," << type << "," << date << "," << name << "," << price << "," << user_id << endl;
 
+        // Add new appointment to linked list
         Node* new_node = new Node();
         new_node->id = id;
         new_node->type = type;
@@ -181,6 +194,7 @@ public:
         }
         main_data.close();
 
+        // Confirmation message
         cout << "\n[OK] Appointment successfully added!" << endl;
         cout << "--------------------------------------------------" << endl;
         cout << setw(25) << left << "Appointment ID:" << id << endl;
@@ -775,7 +789,7 @@ public:
 
 } App;
 
-// Authentication (id, username, password)
+// Handles user authentication (login/register)
 bool Auth () {
     fstream users_file;
     fstream user_file;
@@ -791,6 +805,7 @@ bool Auth () {
     string password, username, user_id;
     bool toggle = false;
 
+    // Authentication menu
     cout << "--------------------------------------------------" << endl;
     cout << "Authentication" << endl;
     cout << "--------------------------------------------------" << endl;
@@ -804,6 +819,7 @@ bool Auth () {
     users_file.seekg(0);
 
     if (choice == 1) {
+        // Login flow
         cout << "Enter your ID: ";
         getline(cin, user_id);
         cout << "Enter your password: ";
@@ -822,6 +838,7 @@ bool Auth () {
             status = data.front();
 
             if (user_id == check_id && password == check_password) {
+                // Write current user info for session
                 user_file << check_id << "," << username << "," << status << endl;
                 users_file.close();
                 user_file.close();
@@ -836,6 +853,7 @@ bool Auth () {
         goto again1;
     }
     else if (choice == 2) {
+        // Registration flow
         cout << "Enter your ID: ";
         getline(cin, user_id);
         cout << "Enter your username: ";
@@ -876,6 +894,7 @@ bool Auth () {
             users_file.clear();
             users_file.seekg(0);
 
+            // Count current admins
             string extract_admin;
             queue <string> admin_data;
             while (getline(users_file, extract_admin)) {
@@ -886,6 +905,7 @@ bool Auth () {
                 }
             }
 
+            // Prompt for status if admin slots available
             if (admin_count < max_admin) {
                 cout << "Are you a patient or an admin?\n 1) Patient\n 2) Admin" << endl;
                 choice = getIntInput("Enter your choice (1-2): ");
@@ -900,6 +920,7 @@ bool Auth () {
                 default: cout << "[!] Invalid input. Please try again." << endl << endl; goto statusAgain;
             }
 
+            // Write new user to file and set as current user
             users_file.clear();
             users_file.seekp(0, ios::end);
             users_file << user_id << "," << username << "," << password << "," << status << endl;
@@ -922,7 +943,7 @@ bool Auth () {
     return false;
 }
 
-// Prompt main user actions
+// Prompts the user for a main menu action
 int Prompt () {
     cout << "--------------------------------------------------" << endl;
     cout << "Main Menu:" << endl;
@@ -937,7 +958,7 @@ int Prompt () {
     return choice;
 }
 
-// Evaluate choice
+// Calls the appropriate function based on user menu choice
 void Evaluation (int (*prompt_func)()) {
     int choice = prompt_func();
 
@@ -960,6 +981,7 @@ void Evaluation (int (*prompt_func)()) {
     }
 }
 
+// Main program loop
 int main () {
     char other_request;
     bool authentication = Auth();
