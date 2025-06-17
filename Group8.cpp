@@ -556,7 +556,7 @@ public:
     }
 
     // Search appointment by ID in the linked list
-     void Search()
+    void Search()
     {
         // Read current user's status
         user_data.open("current_user.txt", ios::in);
@@ -910,7 +910,7 @@ bool Auth () {
                 cout << "Are you a patient or an admin?\n 1) Patient\n 2) Admin" << endl;
                 choice = getIntInput("Enter your choice (1-2): ");
                 cout << endl;
-            } else if (admin_count > max_admin) {
+            } else if (admin_count >= max_admin) {
                 cout << "[!] Maximum number of admins reached. You have been registered as a patient." << endl;
             }
 
