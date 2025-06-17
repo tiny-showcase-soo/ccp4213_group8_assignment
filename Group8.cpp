@@ -30,7 +30,7 @@ int getIntInput(const string& prompt) {
     while (!(cin >> value)) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input. Please enter a number: ";
+        cout << "[!] Invalid input. Please enter a number: ";
     }
     cin.ignore();
     return value;
@@ -65,9 +65,9 @@ class Appointment {
 
 public:
     Appointment () {
-        cout << "------------------------------------" << endl;
-        cout << "WELCOME, BOOK YOUR APPOINTMENT HERE!" << endl;
-        cout << "------------------------------------" << endl << endl;
+        cout << "==================================================" << endl;
+        cout << "        Welcome to the Appointment System         " << endl;
+        cout << "==================================================" << endl << endl;
 
         main_data.open("appointments.txt", ios::in);
         if (!main_data.is_open()) return;
@@ -119,16 +119,19 @@ public:
         }
         user_data.close();
 
-        cout << "\nPlease select type of appointment: " << endl;
-        cout << "1) " << a1.sp_name << endl;
-        cout << "2) " << a2.sp_name << endl;
-        cout << "3) " << a3.sp_name << endl;
-        cout << "4) " << a4.sp_name << endl;
-        cout << "5) " << a5.sp_name << endl;
-        cout << "6) " << a6.sp_name << endl;
-        cout << "7) " << a7.sp_name << endl << endl;
-
-        choice = getIntInput("Your Response: ");
+        cout << "\n--------------------------------------------------" << endl;
+        cout << "Add New Appointment" << endl;
+        cout << "--------------------------------------------------" << endl;
+        cout << "Please select the type of appointment:" << endl;
+        cout << " 1) " << a1.sp_name << endl;
+        cout << " 2) " << a2.sp_name << endl;
+        cout << " 3) " << a3.sp_name << endl;
+        cout << " 4) " << a4.sp_name << endl;
+        cout << " 5) " << a5.sp_name << endl;
+        cout << " 6) " << a6.sp_name << endl;
+        cout << " 7) " << a7.sp_name << endl;
+        cout << "--------------------------------------------------" << endl;
+        choice = getIntInput("Enter your choice (1-7): ");
 
         switch (choice) {
             case 1: type = a1.sp_name; price = a1.sp_price; break;
@@ -138,22 +141,22 @@ public:
             case 5: type = a5.sp_name; price = a5.sp_price; break;
             case 6: type = a6.sp_name; price = a6.sp_price; break;
             case 7: type = a7.sp_name; price = a7.sp_price; break;
-            default: cout << "Invalid input." << endl; main_data.close(); return;
+            default: cout << "[!] Invalid input. Appointment not added." << endl; main_data.close(); return;
         }
 
         do {
-            cout << "\nPlease enter date of visit (dd-mm-yyyy): ";
+            cout << "Enter the date of your appointment (dd-mm-yyyy): ";
             getline(cin, date);
             if (date.length() != 10 || date[2] != '-' || date[5] != '-') {
-                cout << "Invalid date format. Please use dd-mm-yyyy." << endl;
+                cout << "[!] Invalid date format. Please use dd-mm-yyyy." << endl;
                 continue;
             }
             int day = stoi(date.substr(0, 2));
             int month = stoi(date.substr(3, 2));
             int year = stoi(date.substr(6, 4));
-            if (day < 1 || day > 31) { cout << "Invalid day. Please enter a value between 01 and 31." << endl; continue; }
-            if (month < 1 || month > 12) { cout << "Invalid month. Please enter a value between 01 and 12." << endl; continue; }
-            if (year < 2025 || year > 2100) { cout << "Invalid year. Please enter a year between 2025 and 2100." << endl; continue; }
+            if (day < 1 || day > 31) { cout << "[!] Invalid day. Please enter a value between 01 and 31." << endl; continue; }
+            if (month < 1 || month > 12) { cout << "[!] Invalid month. Please enter a value between 01 and 12." << endl; continue; }
+            if (year < 2025 || year > 2100) { cout << "[!] Invalid year. Please enter a year between 2025 and 2100." << endl; continue; }
             break;
         } while (true);
 
@@ -178,13 +181,13 @@ public:
         }
         main_data.close();
 
-        cout << "\nNEW APPOINTMENT DETAILS" << endl;
-        cout << "-------------------------------------" << endl;
-        cout << setw(25) << left << "Appointment ID: " << id << endl;
-        cout << setw(25) << left << "Appointment Type: " << type << endl;
-        cout << setw(25) << left << "Appointment Date: " << date << endl;
-        cout << setw(25) << left << "Appointment Price: " << "RM " << price << endl;
-        cout << "\nAppointment successfully added!" << endl;
+        cout << "\n[OK] Appointment successfully added!" << endl;
+        cout << "--------------------------------------------------" << endl;
+        cout << setw(25) << left << "Appointment ID:" << id << endl;
+        cout << setw(25) << left << "Type:" << type << endl;
+        cout << setw(25) << left << "Date:" << date << endl;
+        cout << setw(25) << left << "Price:" << "RM " << price << endl;
+        cout << "--------------------------------------------------" << endl;
     }
 
     // Edit Node and to file
@@ -788,18 +791,22 @@ bool Auth () {
     string password, username, user_id;
     bool toggle = false;
 
-    cout << "Do you wish to register or login" << endl;
-    cout << "1) Login \n2) Register" << endl;
-    choice = getIntInput("\nYour Response: ");
+    cout << "--------------------------------------------------" << endl;
+    cout << "Authentication" << endl;
+    cout << "--------------------------------------------------" << endl;
+    cout << " 1) Login" << endl;
+    cout << " 2) Register" << endl;
+    cout << "--------------------------------------------------" << endl;
+    choice = getIntInput("Enter your choice (1-2): ");
     cout << endl;
 
     users_file.clear();
     users_file.seekg(0);
 
     if (choice == 1) {
-        cout << "Please enter your ID: ";
+        cout << "Enter your ID: ";
         getline(cin, user_id);
-        cout << "Please enter your password: ";
+        cout << "Enter your password: ";
         getline(cin, password);
         cout << endl;
 
@@ -818,22 +825,22 @@ bool Auth () {
                 user_file << check_id << "," << username << "," << status << endl;
                 users_file.close();
                 user_file.close();
-                cout << "Authentication Successful!" << endl << endl;
+                cout << "\n[OK] Login successful. Welcome, " << username << "!" << endl << endl;
                 return true;
             }
         }
 
-        cout << "Wrong ID or password. Please try again." << endl << endl;
+        cout << "[!] Incorrect ID or password. Please try again." << endl << endl;
         users_file.close();
         user_file.close();
         goto again1;
     }
     else if (choice == 2) {
-        cout << "Please enter your ID: ";
+        cout << "Enter your ID: ";
         getline(cin, user_id);
-        cout << "Please enter your username: ";
+        cout << "Enter your username: ";
         getline(cin, username);
-        cout << "Please enter your password: ";
+        cout << "Enter your password: ";
         getline(cin, password);
         cout << endl;
 
@@ -853,7 +860,7 @@ bool Auth () {
         }
 
         if (toggle == true) {
-            cout << "Your username or ID has been taken. Please try again." << endl << endl;
+            cout << "[!] The username or ID is already taken. Please try again." << endl << endl;
             users_file.close();
             user_file.close();
             goto again2;
@@ -880,17 +887,17 @@ bool Auth () {
             }
 
             if (admin_count < max_admin) {
-                cout << "Are you a patient or an admin?\n1) Patient\n2) Admin" << endl;
-                choice = getIntInput("\nYour Response: ");
+                cout << "Are you a patient or an admin?\n 1) Patient\n 2) Admin" << endl;
+                choice = getIntInput("Enter your choice (1-2): ");
                 cout << endl;
             } else if (admin_count > max_admin) {
-                cout << "Admin is full. You will automatically be assigned as a patient." << endl;
+                cout << "[!] Maximum number of admins reached. You have been registered as a patient." << endl;
             }
 
             switch (choice) {
                 case 1: status = "patient"; break;
                 case 2: status = "admin"; break;
-                default: cout << "Invalid input. Please try again." << endl << endl; goto statusAgain;
+                default: cout << "[!] Invalid input. Please try again." << endl << endl; goto statusAgain;
             }
 
             users_file.clear();
@@ -899,11 +906,12 @@ bool Auth () {
             user_file << user_id << "," << username << "," << status << endl;
             users_file.close();
             user_file.close();
+            cout << "\n[OK] Registration successful. Welcome, " << username << "!" << endl << endl;
             return true;
         }
     }
     else {
-        cout << "Invalid input. Please try again." << endl << endl;
+        cout << "[!] Invalid input. Please try again." << endl << endl;
         users_file.close();
         user_file.close();
         goto again3;
@@ -916,7 +924,16 @@ bool Auth () {
 
 // Prompt main user actions
 int Prompt () {
-    int choice = getIntInput("Please select one action: \n1) Add appointment. \n2) Delete appointment. \n3) Edit appointment. \n4) Search appointment. \n5) Display appointment. \n6) Exit program.\n\nYour Response: ");
+    cout << "--------------------------------------------------" << endl;
+    cout << "Main Menu:" << endl;
+    cout << " 1) Add Appointment" << endl;
+    cout << " 2) Delete Appointment" << endl;
+    cout << " 3) Edit Appointment" << endl;
+    cout << " 4) Search Appointment" << endl;
+    cout << " 5) Display Appointments" << endl;
+    cout << " 6) Exit" << endl;
+    cout << "--------------------------------------------------" << endl;
+    int choice = getIntInput("Please enter your choice (1-6): ");
     return choice;
 }
 
@@ -931,11 +948,14 @@ void Evaluation (int (*prompt_func)()) {
         case 4: App.Search(); break;
         case 5: App.Display(); break;
         case 6:
-            cout << "\nThank you for using our appointment service. We are here to help whenever you need us!" << endl;
+            cout << "\n==================================================" << endl;
+            cout << "  Thank you for using the Appointment System." << endl;
+            cout << "  Have a great day!" << endl;
+            cout << "==================================================" << endl;
             exit(0);
             break;
         default:
-            cout << "Invalid input." << endl;
+            cout << "[!] Invalid input. Please select a valid option." << endl;
             break;
     }
 }
@@ -951,15 +971,17 @@ int main () {
                 cout << "\nWould you like to perform another operation? (Y/N): ";
                 cin >> other_request;
                 cin.ignore();
-                cout << "\n------------------------------------\n";
                 if (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n') {
-                    cout << "\nInvalid input. Please enter Y or N." << endl;
+                    cout << "[!] Invalid input. Please enter 'Y' or 'N'." << endl;
                 }
             } while (other_request != 'Y' && other_request != 'y' && other_request != 'N' && other_request != 'n');
         } while (other_request == 'Y' || other_request == 'y');
 
         if (other_request == 'N' || other_request == 'n') {
-            cout << "Thank you for using our appointment service. We are here to help whenever you need us!" << endl;
+            cout << "\n==================================================" << endl;
+            cout << "  Thank you for using the Appointment System." << endl;
+            cout << "  Have a great day!" << endl;
+            cout << "==================================================" << endl;
         }
     }
 
