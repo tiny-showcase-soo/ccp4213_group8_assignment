@@ -1,0 +1,61 @@
+name: Build and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v16
+        with:
+          version: 7.0.5
+
+      - name: Build WebAssembly site
+        run: |
+          mkdir -p site
+          em++ Group8.cpp -O2 \
+            -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
+            -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 \
+            -sENVIRONMENT=web \
+            --js-library web/vendor/emscripten-pty.js \
+            --preload-file data/users.txt@/users.txt \
+            --preload-file data/appointments.txt@/appointments.txt \
+            -o site/Group8.mjs
+          cp web/index.html web/app.js web/style.css site/
+          mkdir -p site/vendor
+          cp web/vendor/xterm-pty.mjs web/vendor/xterm-pty.LICENSE.txt site/vendor/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

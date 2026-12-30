@@ -1,2 +1,5 @@
 *.txt
+!data/*.txt
+!web/vendor/*.txt
 *.exe
+site/

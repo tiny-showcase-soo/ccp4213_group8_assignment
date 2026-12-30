@@ -1007,6 +1007,8 @@ int main () {
         }
     }
 
-    system("pause");
+#ifdef _WIN32
+    system("pause"); // Windows-only; not available in the web (WASM) build
+#endif
     return 0;
 }

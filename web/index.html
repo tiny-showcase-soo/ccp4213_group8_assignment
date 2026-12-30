@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clinic Appointment Program</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/css/xterm.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="bar">
+    <div class="title">
+      <strong>Clinic Appointment Program</strong>
+      <span class="creds">demo/demo123 &middot; admin/admin123</span>
+    </div>
+    <button id="restart" type="button" hidden>Restart</button>
+  </header>
+  <main id="terminal" aria-label="Program terminal"></main>
+  <footer class="bar">
+    Runs in your browser via WebAssembly &middot; data is in-memory and resets on page reload
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
